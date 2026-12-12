@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --kv-bg: #f8f7f4;
+  --kv-surface: #ffffff;
+  --kv-surface-back: #fdfcf9;
+  --kv-surface-2: #f2f0eb;
+  --kv-sidebar: #f4f2ed;
+  --kv-border: #e5e2da;
+  --kv-border-strong: #d4cfc3;
+  --kv-text: #1c1917;
+  --kv-muted: #6b655e;
+  --kv-accent: #2563eb;
+  --kv-accent-fg: #ffffff;
+  --kv-accent-soft: #eff6ff;
+  --kv-accent-text: #1d4ed8;
+  --kv-hl-bg: #fef08a;
+  --kv-hl-text: #713f12;
+  --kv-learning-bg: #fef3c7;
+  --kv-learning-text: #92400e;
+  --kv-learning-border: #fde68a;
+  --kv-mastered-bg: #d1fae5;
+  --kv-mastered-text: #065f46;
+  --kv-mastered-border: #a7f3d0;
+  --kv-hidden-bg: #e7e5e4;
+  --kv-hidden-text: #57534e;
+  --kv-hidden-border: #d6d3d1;
+  --kv-shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
+}
+
+.dark {
+  --kv-bg: #0f1115;
+  --kv-surface: #171a21;
+  --kv-surface-back: #1c212b;
+  --kv-surface-2: #1f242e;
+  --kv-sidebar: #13161c;
+  --kv-border: #262c38;
+  --kv-border-strong: #374052;
+  --kv-text: #f1f5f9;
+  --kv-muted: #94a3b8;
+  --kv-accent: #60a5fa;
+  --kv-accent-fg: #0b1120;
+  --kv-accent-soft: rgba(96, 165, 250, 0.14);
+  --kv-accent-text: #93c5fd;
+  --kv-hl-bg: rgba(250, 204, 21, 0.22);
+  --kv-hl-text: #fde047;
+  --kv-learning-bg: rgba(245, 158, 11, 0.15);
+  --kv-learning-text: #fbbf24;
+  --kv-learning-border: rgba(245, 158, 11, 0.35);
+  --kv-mastered-bg: rgba(16, 185, 129, 0.15);
+  --kv-mastered-text: #34d399;
+  --kv-mastered-border: rgba(16, 185, 129, 0.35);
+  --kv-hidden-bg: rgba(148, 163, 184, 0.14);
+  --kv-hidden-text: #cbd5e1;
+  --kv-hidden-border: rgba(148, 163, 184, 0.28);
+  --kv-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+html,
+body {
+  background-color: var(--kv-bg);
+  color: var(--kv-text);
+  transition: background-color 0.18s ease, color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kv-surface {
+  background-color: var(--kv-surface);
+  border-color: var(--kv-border);
+  box-shadow: var(--kv-shadow);
+}
+
+.kv-surface-back {
+  background-color: var(--kv-surface-back);
+  border-color: var(--kv-border-strong);
+  box-shadow: var(--kv-shadow);
+}
+
+.kv-surface-2 {
+  background-color: var(--kv-surface-2);
+  border-color: var(--kv-border);
+}
+
+.kv-sidebar {
+  background-color: var(--kv-sidebar);
+  border-color: var(--kv-border);
+}
+
+.kv-border {
+  border-color: var(--kv-border);
+}
+
+.kv-muted {
+  color: var(--kv-muted);
+}
+
+.kv-btn-primary {
+  background-color: var(--kv-accent);
+  color: var(--kv-accent-fg);
+}
+
+.kv-nav-active {
+  background-color: var(--kv-accent-soft);
+  color: var(--kv-accent-text);
+  font-weight: 600;
+}
+
+.kv-hl {
+  background-color: var(--kv-hl-bg);
+  color: var(--kv-hl-text);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.kv-pill-learning {
+  background-color: var(--kv-learning-bg);
+  color: var(--kv-learning-text);
+  border-color: var(--kv-learning-border);
+}
+
+.kv-pill-mastered {
+  background-color: var(--kv-mastered-bg);
+  color: var(--kv-mastered-text);
+  border-color: var(--kv-mastered-border);
+}
+
+.kv-pill-hidden {
+  background-color: var(--kv-hidden-bg);
+  color: var(--kv-hidden-text);
+  border-color: var(--kv-hidden-border);
+}
+
+.kv-input {
+  background-color: var(--kv-surface);
+  border-color: var(--kv-border);
+  color: var(--kv-text);
+}
+
+.kv-input:focus {
+  outline: none;
+  border-color: var(--kv-accent);
+}
+
+/* 3D Flip Card */
+.flip-scene {
+  perspective: 1100px;
+}
+
+.flip-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+}
+
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
+
+/* Hide scrollbars cleanly for horizontal pill strips on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}

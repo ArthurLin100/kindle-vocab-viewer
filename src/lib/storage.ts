@@ -1,0 +1,92 @@
+import type { StatusOverrides, VocabDataset } from '../types/vocab';
+
+const DB_NAME = 'kindle-vocab-viewer-db';
+const DB_VERSION = 1;
+const STORE_NAME = 'kv';
+const DATASET_KEY = 'dataset';
+const OVERRIDES_KEY = 'status_overrides';
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet<T>(key: string): Promise<T | null> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readonly');
+    const req = tx.objectStore(STORE_NAME).get(key);
+    req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
+    req.onerror = () => reject(req.error);
+    tx.oncomplete = () => db.close();
+  });
+}
+
+async function idbSet<T>(key: string, value: T): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(value, key);
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error);
+    };
+  });
+}
+
+async function idbDelete(key: string): Promise<void> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).delete(key);
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onerror = () => {
+      db.close();
+      reject(tx.error);
+    };
+  });
+}
+
+export async function loadSavedDataset(): Promise<VocabDataset | null> {
+  try {
+    return await idbGet<VocabDataset>(DATASET_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveDataset(dataset: VocabDataset): Promise<void> {
+  await idbSet(DATASET_KEY, dataset);
+}
+
+export async function clearSavedDataset(): Promise<void> {
+  await idbDelete(DATASET_KEY);
+}
+
+export async function loadStatusOverrides(): Promise<StatusOverrides> {
+  try {
+    return (await idbGet<StatusOverrides>(OVERRIDES_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveStatusOverrides(overrides: StatusOverrides): Promise<void> {
+  await idbSet(OVERRIDES_KEY, overrides);
+}

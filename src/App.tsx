@@ -1,0 +1,559 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
+import type {
+  BookInfo,
+  DisplayVocabWord,
+  SortOption,
+  StatusFilter,
+  StatusOverrides,
+  ViewMode,
+  VocabDataset,
+  WordStatus,
+} from './types/vocab';
+import { SAMPLE_DATASET } from './data/sampleVocab';
+import { parseKindleVocabDb } from './lib/sqlite';
+import {
+  clearSavedDataset,
+  loadSavedDataset,
+  loadStatusOverrides,
+  saveDataset,
+  saveStatusOverrides,
+} from './lib/storage';
+import { formatLanguageLabel } from './lib/highlight';
+import { useI18n } from './i18n/LocaleContext';
+import { Header } from './components/Header';
+import { Sidebar, type StatusCounts } from './components/Sidebar';
+import { MobileStatusTabs } from './components/MobileStatusTabs';
+import { StatsStrip } from './components/StatsStrip';
+import { Toolbar } from './components/Toolbar';
+import { WordFlipCard } from './components/WordFlipCard';
+import { WordTable } from './components/WordTable';
+import { WelcomeUpload } from './components/WelcomeUpload';
+import { UploadModal } from './components/UploadModal';
+import { ExportAnkiModal } from './components/ExportAnkiModal';
+import { Footer } from './components/Footer';
+import { AboutModal } from './components/AboutModal';
+
+const PAGE_SIZE = 48;
+const THEME_STORAGE_KEY = 'kindle-vocab-theme';
+
+function getInitialDarkMode(): boolean {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+  } catch {
+    // ignore storage errors
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+}
+
+export function App() {
+  const { t } = useI18n();
+
+  const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
+  const [initializing, setInitializing] = useState(true);
+  const [dataset, setDataset] = useState<VocabDataset | null>(null);
+  const [overrides, setOverrides] = useState<StatusOverrides>({});
+  const [sampleOverrides, setSampleOverrides] = useState<StatusOverrides>({});
+
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('learning');
+  const [langFilter, setLangFilter] = useState<string>('all');
+  const [bookFilter, setBookFilter] = useState<string>('all');
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState<SortOption>('time-desc');
+  const [viewMode, setViewMode] = useState<ViewMode>('card');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const [flippedIds, setFlippedIds] = useState<Set<string>>(() => new Set());
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [aboutModalOpen, setAboutModalOpen] = useState(false);
+
+  const [isParsingFile, setIsParsingFile] = useState(false);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+  }, [isDark]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function restore() {
+      try {
+        const [savedDb, savedOverrides] = await Promise.all([
+          loadSavedDataset(),
+          loadStatusOverrides(),
+        ]);
+        if (cancelled) return;
+        if (savedDb) setDataset(savedDb);
+        setOverrides(savedOverrides);
+      } finally {
+        if (!cancelled) setInitializing(false);
+      }
+    }
+    restore();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const showToast = useCallback((message: string) => {
+    setToast(message);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [statusFilter, langFilter, bookFilter, search, sort, dataset]);
+
+  const activeOverrides = dataset?.isSample ? sampleOverrides : overrides;
+
+  const displayWords: DisplayVocabWord[] = useMemo(() => {
+    if (!dataset) return [];
+    return dataset.words.map((w) => {
+      const override = activeOverrides[w.id];
+      const latestLookup = w.lookups[0] ?? null;
+      const latestTimestamp = latestLookup?.timestamp || w.timestamp || 0;
+      return {
+        ...w,
+        effectiveStatus: override ?? w.originalStatus,
+        hasOverride: override !== undefined,
+        latestLookup,
+        latestTimestamp,
+        lookupCount: Math.max(w.lookups.length, 1),
+      };
+    });
+  }, [dataset, activeOverrides]);
+
+  const statusCounts: StatusCounts = useMemo(() => {
+    const c: StatusCounts = { learning: 0, mastered: 0, hidden: 0, all: 0 };
+    for (const w of displayWords) {
+      c[w.effectiveStatus]++;
+      if (w.effectiveStatus !== 'hidden') c.all++;
+    }
+    return c;
+  }, [displayWords]);
+
+  const languages: string[] = useMemo(() => {
+    const set = new Set<string>();
+    for (const w of displayWords) {
+      if (w.lang && w.lang !== 'unknown') set.add(w.lang);
+    }
+    return Array.from(set).sort();
+  }, [displayWords]);
+
+  const booksWithCounts: Array<BookInfo & { wordCount: number }> = useMemo(() => {
+    if (!dataset) return [];
+    const countMap = new Map<string, number>();
+    for (const w of displayWords) {
+      if (w.effectiveStatus === 'hidden') continue;
+      const seenBooks = new Set<string>();
+      for (const l of w.lookups) {
+        if (l.bookKey && !seenBooks.has(l.bookKey)) {
+          seenBooks.add(l.bookKey);
+          countMap.set(l.bookKey, (countMap.get(l.bookKey) ?? 0) + 1);
+        }
+      }
+    }
+
+    return Object.values(dataset.books)
+      .map((b) => ({
+        ...b,
+        wordCount: countMap.get(b.id) ?? 0,
+      }))
+      .filter((b) => b.wordCount > 0)
+      .sort((a, b) => b.wordCount - a.wordCount || a.title.localeCompare(b.title));
+  }, [dataset, displayWords]);
+
+  const filteredWords: DisplayVocabWord[] = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const books = dataset?.books ?? {};
+
+    return displayWords
+      .filter((w) => {
+        if (statusFilter === 'all') {
+          if (w.effectiveStatus === 'hidden') return false;
+        } else if (w.effectiveStatus !== statusFilter) {
+          return false;
+        }
+
+        if (langFilter !== 'all' && w.lang !== langFilter) return false;
+        if (bookFilter !== 'all' && !w.lookups.some((l) => l.bookKey === bookFilter)) {
+          return false;
+        }
+
+        if (q) {
+          const bookTitles = w.lookups
+            .map((l) => {
+              const b = books[l.bookKey];
+              return b ? `${b.title} ${b.authors}` : '';
+            })
+            .join(' ');
+          const haystack = `${w.word} ${w.stem} ${w.lookups
+            .map((l) => l.usage)
+            .join(' ')} ${bookTitles}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sort === 'time-desc') return b.latestTimestamp - a.latestTimestamp;
+        if (sort === 'time-asc') return a.latestTimestamp - b.latestTimestamp;
+        if (sort === 'count-desc') {
+          return b.lookupCount - a.lookupCount || b.latestTimestamp - a.latestTimestamp;
+        }
+        return a.word.localeCompare(b.word);
+      });
+  }, [displayWords, dataset, statusFilter, langFilter, bookFilter, search, sort]);
+
+  const visibleWords = useMemo(
+    () => filteredWords.slice(0, visibleCount),
+    [filteredWords, visibleCount]
+  );
+
+  const handleSelectFile = async (file: File) => {
+    setIsParsingFile(true);
+    setParseError(null);
+    try {
+      const buffer = await file.arrayBuffer();
+      const parsed = await parseKindleVocabDb(buffer, file.name);
+      await saveDataset(parsed);
+      setDataset(parsed);
+      setLangFilter('all');
+      setBookFilter('all');
+      setFlippedIds(new Set());
+      setUploadModalOpen(false);
+      showToast(t.toastLoaded(file.name, parsed.words.length));
+    } catch (err) {
+      const code = err instanceof Error ? err.message : '';
+      if (code === 'ERR_INVALID_SQLITE') {
+        setParseError(t.errInvalidSqlite);
+      } else if (code === 'ERR_MISSING_WORDS_TABLE') {
+        setParseError(t.errMissingWordsTable);
+      } else {
+        setParseError(t.errParseFailed);
+      }
+    } finally {
+      setIsParsingFile(false);
+    }
+  };
+
+  const handleLoadSample = () => {
+    setParseError(null);
+    setSampleOverrides({});
+    setDataset({ ...SAMPLE_DATASET, loadedAt: Date.now() });
+    setStatusFilter('learning');
+    setLangFilter('all');
+    setBookFilter('all');
+    setFlippedIds(new Set());
+    showToast(t.toastSampleLoaded);
+  };
+
+  const handleClearData = async () => {
+    if (!dataset?.isSample) {
+      await clearSavedDataset();
+    }
+    setDataset(null);
+    setUploadModalOpen(false);
+    setParseError(null);
+    showToast(t.toastCleared);
+  };
+
+  const handleChangeStatus = useCallback(
+    (wordId: string, nextStatus: WordStatus) => {
+      if (dataset?.isSample) {
+        setSampleOverrides((prev) => ({ ...prev, [wordId]: nextStatus }));
+      } else {
+        setOverrides((prev) => {
+          const updated = { ...prev, [wordId]: nextStatus };
+          void saveStatusOverrides(updated);
+          return updated;
+        });
+      }
+      const labels: Record<WordStatus, string> = {
+        learning: t.statusLearning,
+        mastered: t.statusMastered,
+        hidden: t.statusHidden,
+      };
+      showToast(t.toastStatusUpdated(labels[nextStatus]));
+    },
+    [dataset?.isSample, showToast, t]
+  );
+
+  const handleResetStatus = useCallback(
+    (wordId: string) => {
+      if (dataset?.isSample) {
+        setSampleOverrides((prev) => {
+          const copy = { ...prev };
+          delete copy[wordId];
+          return copy;
+        });
+      } else {
+        setOverrides((prev) => {
+          const copy = { ...prev };
+          delete copy[wordId];
+          void saveStatusOverrides(copy);
+          return copy;
+        });
+      }
+      showToast(t.toastStatusReset);
+    },
+    [dataset?.isSample, showToast, t]
+  );
+
+  const handleToggleFlip = useCallback((id: string) => {
+    setFlippedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const allVisibleFlipped =
+    visibleWords.length > 0 && visibleWords.every((w) => flippedIds.has(w.id));
+
+  const handleToggleFlipAll = () => {
+    setFlippedIds((prev) => {
+      const next = new Set(prev);
+      if (allVisibleFlipped) {
+        visibleWords.forEach((w) => next.delete(w.id));
+      } else {
+        visibleWords.forEach((w) => next.add(w.id));
+      }
+      return next;
+    });
+  };
+
+  const activeDrawerFilterCount =
+    (langFilter !== 'all' ? 1 : 0) + (bookFilter !== 'all' ? 1 : 0);
+
+  const activeBookTitle =
+    bookFilter !== 'all' ? dataset?.books[bookFilter]?.title : undefined;
+
+  const displayFileName = dataset?.isSample
+    ? t.sampleFileName
+    : dataset?.fileName;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header
+        hasDataset={Boolean(dataset)}
+        fileName={displayFileName}
+        exportCount={filteredWords.length}
+        isDark={isDark}
+        onToggleTheme={() => setIsDark((d) => !d)}
+        onOpenUpload={() => {
+          setParseError(null);
+          setUploadModalOpen(true);
+        }}
+        onOpenExport={() => setExportModalOpen(true)}
+      />
+
+      {initializing ? (
+        <div className="flex-1 flex items-center justify-center p-8 text-sm kv-muted">
+          {t.loading}
+        </div>
+      ) : !dataset ? (
+        <WelcomeUpload
+          isLoading={isParsingFile}
+          error={parseError}
+          onSelectFile={handleSelectFile}
+          onLoadSample={handleLoadSample}
+        />
+      ) : (
+        <div className="flex-1 flex min-w-0">
+          <Sidebar
+            statusFilter={statusFilter}
+            langFilter={langFilter}
+            bookFilter={bookFilter}
+            counts={statusCounts}
+            languages={languages}
+            books={booksWithCounts}
+            mobileOpen={mobileDrawerOpen}
+            onCloseMobile={() => setMobileDrawerOpen(false)}
+            onSelectStatus={setStatusFilter}
+            onSelectLang={setLangFilter}
+            onSelectBook={setBookFilter}
+          />
+
+          <main className="flex-1 min-w-0 p-3 sm:p-6 max-w-6xl mx-auto w-full space-y-3.5 sm:space-y-4">
+            {/* Sample Mode Banner */}
+            {dataset.isSample && (
+              <div className="kv-surface-2 border kv-border rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="kv-muted">{t.sampleBannerText}</span>
+                <button
+                  type="button"
+                  onClick={() => setUploadModalOpen(true)}
+                  className="font-semibold underline"
+                  style={{ color: 'var(--kv-accent-text)' }}
+                >
+                  {t.loadVocabDbBtn}
+                </button>
+              </div>
+            )}
+
+            {/* Mobile-only quick status strip */}
+            <MobileStatusTabs
+              statusFilter={statusFilter}
+              counts={statusCounts}
+              onSelectStatus={setStatusFilter}
+            />
+
+            {/* 3-Column Stats */}
+            <StatsStrip counts={statusCounts} />
+
+            {/* Search, Sort & View Mode */}
+            <Toolbar
+              search={search}
+              sort={sort}
+              viewMode={viewMode}
+              activeDrawerFilterCount={activeDrawerFilterCount}
+              onSearchChange={setSearch}
+              onSortChange={setSort}
+              onViewModeChange={setViewMode}
+              onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+            />
+
+            {/* Active filter chips & Flip-all helper */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs kv-muted px-0.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="tabular-nums">
+                  {t.showingWords(filteredWords.length)}
+                </span>
+                {langFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setLangFilter('all')}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full kv-nav-active text-xs"
+                  >
+                    <span>
+                      {formatLanguageLabel(langFilter, t.langNames, t.unknownLang)}
+                    </span>
+                    <X className="w-3 h-3" />
+                  </button>
+                )}
+                {activeBookTitle && (
+                  <button
+                    type="button"
+                    onClick={() => setBookFilter('all')}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full kv-nav-active text-xs max-w-[200px]"
+                  >
+                    <span className="truncate">{activeBookTitle}</span>
+                    <X className="w-3 h-3 shrink-0" />
+                  </button>
+                )}
+              </div>
+
+              {viewMode === 'card' && visibleWords.length > 0 && (
+                <div className="flex items-center gap-3">
+                  <span className="hidden sm:inline">{t.clickCardToFlip}</span>
+                  <button
+                    type="button"
+                    onClick={handleToggleFlipAll}
+                    className="underline hover:opacity-80"
+                  >
+                    {allVisibleFlipped ? t.flipAllToFront : t.flipAll}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Word List */}
+            {filteredWords.length === 0 ? (
+              <div className="kv-surface border rounded-xl p-10 text-center space-y-2">
+                <div className="text-sm font-medium">{t.noMatchingWords}</div>
+                <div className="text-xs kv-muted">{t.noMatchingHint}</div>
+              </div>
+            ) : viewMode === 'card' ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+                {visibleWords.map((item) => (
+                  <WordFlipCard
+                    key={item.id}
+                    item={item}
+                    books={dataset.books}
+                    isFlipped={flippedIds.has(item.id)}
+                    onToggleFlip={() => handleToggleFlip(item.id)}
+                    onChangeStatus={(st) => handleChangeStatus(item.id, st)}
+                    onResetStatus={() => handleResetStatus(item.id)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <WordTable
+                words={visibleWords}
+                books={dataset.books}
+                onChangeStatus={handleChangeStatus}
+                onResetStatus={handleResetStatus}
+              />
+            )}
+
+            {/* Progressive Load More */}
+            {visibleWords.length < filteredWords.length && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                  className="px-5 py-2.5 rounded-xl border kv-border kv-surface text-xs sm:text-sm font-medium hover:opacity-85 transition min-h-[40px]"
+                >
+                  {t.loadMore(filteredWords.length - visibleWords.length)}
+                </button>
+              </div>
+            )}
+          </main>
+        </div>
+      )}
+
+      <Footer onOpenAbout={() => setAboutModalOpen(true)} />
+
+      {/* Modals */}
+      <UploadModal
+        open={uploadModalOpen}
+        isLoading={isParsingFile}
+        error={parseError}
+        currentFileName={displayFileName}
+        onClose={() => setUploadModalOpen(false)}
+        onSelectFile={handleSelectFile}
+        onClearData={handleClearData}
+      />
+
+      <ExportAnkiModal
+        open={exportModalOpen}
+        words={filteredWords}
+        books={dataset?.books ?? {}}
+        onClose={() => setExportModalOpen(false)}
+        onExportSuccess={showToast}
+      />
+
+      <AboutModal
+        open={aboutModalOpen}
+        onClose={() => setAboutModalOpen(false)}
+      />
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-5 z-50 px-4 py-2.5 rounded-xl kv-surface border text-xs font-medium shadow-lg max-w-[90vw] text-center sm:text-left"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;

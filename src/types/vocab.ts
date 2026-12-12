@@ -1,0 +1,51 @@
+export type WordStatus = 'learning' | 'mastered' | 'hidden';
+export type StatusFilter = 'all' | WordStatus;
+export type SortOption = 'time-desc' | 'time-asc' | 'count-desc' | 'alpha-asc';
+export type ViewMode = 'card' | 'table';
+export type ExportFormat = 'apkg' | 'tsv';
+
+export interface BookInfo {
+  id: string;
+  title: string;
+  authors: string;
+  lang: string;
+}
+
+export interface LookupEntry {
+  id: string;
+  bookKey: string;
+  usage: string;
+  timestamp: number;
+  pos: string;
+}
+
+export interface RawVocabWord {
+  id: string;
+  word: string;
+  stem: string;
+  lang: string;
+  /** Initial status from Kindle vocab.db WORDS.category (0 = learning, 100 = mastered) */
+  originalStatus: 'learning' | 'mastered';
+  timestamp: number;
+  lookups: LookupEntry[];
+}
+
+export interface VocabDataset {
+  fileName: string;
+  loadedAt: number;
+  isSample?: boolean;
+  books: Record<string, BookInfo>;
+  words: RawVocabWord[];
+}
+
+export type StatusOverrides = Record<string, WordStatus>;
+
+export interface DisplayVocabWord extends RawVocabWord {
+  /** Final resolved status: user override if present, otherwise vocab.db originalStatus */
+  effectiveStatus: WordStatus;
+  /** Whether the user has manually overridden the status (used internally for reset button) */
+  hasOverride: boolean;
+  latestLookup: LookupEntry | null;
+  latestTimestamp: number;
+  lookupCount: number;
+}
