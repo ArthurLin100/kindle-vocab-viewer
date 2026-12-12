@@ -6,6 +6,7 @@ export type ExportFormat = 'apkg' | 'tsv';
 
 export interface BookInfo {
   id: string;
+  asin?: string;
   title: string;
   authors: string;
   lang: string;

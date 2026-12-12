@@ -48,19 +48,47 @@ export async function parseKindleVocabDb(
       throw new Error('ERR_MISSING_WORDS_TABLE');
     }
 
-    // 1. Parse BOOK_INFO
+    // 1. Parse BOOK_INFO (merge books sharing the same non-empty ASIN)
     const books: Record<string, BookInfo> = {};
+    const bookIdToCanonical = new Map<string, string>();
     if (tableNames.has('BOOK_INFO')) {
-      const bookRes = db.exec('SELECT id, title, authors, lang FROM BOOK_INFO');
+      const colInfoRes = db.exec('PRAGMA table_info(BOOK_INFO)');
+      const bookCols = new Set(
+        (colInfoRes[0]?.values ?? []).map((row) => asString(row[1]).toLowerCase())
+      );
+      const hasAsinCol = bookCols.has('asin');
+      const bookQuery = hasAsinCol
+        ? 'SELECT id, asin, title, authors, lang FROM BOOK_INFO'
+        : 'SELECT id, NULL AS asin, title, authors, lang FROM BOOK_INFO';
+
+      const bookRes = db.exec(bookQuery);
       for (const row of bookRes[0]?.values ?? []) {
-        const id = asString(row[0]);
-        if (!id) continue;
-        books[id] = {
-          id,
-          title: asString(row[1]).trim() || 'Unknown Book',
-          authors: asString(row[2]).trim(),
-          lang: asString(row[3]).trim().toLowerCase(),
-        };
+        const rawId = asString(row[0]);
+        if (!rawId) continue;
+
+        const asin = asString(row[1]).trim();
+        const canonicalId = asin ? `asin:${asin}` : rawId;
+        bookIdToCanonical.set(rawId, canonicalId);
+
+        const title = asString(row[2]).trim();
+        const authors = asString(row[3]).trim();
+        const lang = asString(row[4]).trim().toLowerCase();
+
+        const existing = books[canonicalId];
+        if (!existing) {
+          books[canonicalId] = {
+            id: canonicalId,
+            ...(asin ? { asin } : {}),
+            title: title || 'Unknown Book',
+            authors,
+            lang,
+          };
+        } else {
+          // Prefer non-empty metadata when merging multiple BOOK_INFO rows for the same ASIN
+          if (existing.title === 'Unknown Book' && title) existing.title = title;
+          if (!existing.authors && authors) existing.authors = authors;
+          if (!existing.lang && lang) existing.lang = lang;
+        }
       }
     }
 
@@ -73,7 +101,8 @@ export async function parseKindleVocabDb(
       for (const row of lookupRes[0]?.values ?? []) {
         const id = asString(row[0]);
         const wordKey = asString(row[1]);
-        const bookKey = asString(row[2]);
+        const rawBookKey = asString(row[2]);
+        const bookKey = bookIdToCanonical.get(rawBookKey) ?? rawBookKey;
         if (!wordKey) continue;
 
         if (bookKey && !books[bookKey]) {
