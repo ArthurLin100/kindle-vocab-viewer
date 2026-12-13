@@ -46,3 +46,7 @@ Build for production:
 ```bash
 npm run build
 ```
+
+## License
+
+[MIT](LICENSE) © Arthur Lin

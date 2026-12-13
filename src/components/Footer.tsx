@@ -12,7 +12,7 @@ export function Footer({ onOpenAbout }: FooterProps) {
           © {SITE_CONFIG.copyrightYear} {SITE_CONFIG.author}
         </span>
         <span aria-hidden="true">·</span>
-        <span>All rights reserved</span>
+        <span>MIT License</span>
         <span aria-hidden="true">·</span>
         <a
           href={SITE_CONFIG.githubRepoUrl}
