@@ -34,6 +34,10 @@ A sample database ([sample-vocab.db](https://arthurlin100.github.io/kindle-vocab
 - **Anki Export (`.apkg` & `.tsv`)**: Export filtered words as a single file (Basic card type, latest context sentence) with deterministic GUIDs so re-importing never creates duplicates or resets Anki progress.
 - **Responsive, Multilingual & Themeable**: Mobile-friendly UI (including a swipeable Today's Words carousel), Light / Dark mode, and **Traditional Chinese / English / Japanese** interface.
 
+### Why No Built-in Dictionary?
+
+This app does not include a built-in dictionary and links to Google Search instead. I wish it had one too, yet Google Search keeps the tool simple and works flexibly across any language. From another perspective, although it adds a small step, trying to retrieve a word from memory is what strengthens retention—so delaying the answer by a moment may actually help you remember it better.
+
 ## Local Development
 
 ```bash

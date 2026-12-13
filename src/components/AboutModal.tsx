@@ -36,6 +36,7 @@ export function AboutModal({ open, onClose }: AboutModalProps) {
         <div className="text-xs sm:text-sm leading-relaxed space-y-2.5 kv-muted">
           <p>{t.aboutP1}</p>
           <p>{t.aboutP2}</p>
+          <p>{t.aboutP3}</p>
         </div>
 
         <div className="flex justify-end pt-2 border-t kv-border">

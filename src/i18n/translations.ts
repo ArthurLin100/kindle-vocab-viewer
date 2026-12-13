@@ -176,6 +176,7 @@ export interface TranslationStrings {
   aboutTitle: string;
   aboutP1: string;
   aboutP2: string;
+  aboutP3: string;
 
   // Toasts & Errors
   toastLoaded: (fileName: string, count: number) => string;
@@ -364,6 +365,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
       'This tool parses your Kindle vocab.db entirely inside your browser using WebAssembly (sql.js). Your database and study progress stay locally in your browser and are never uploaded to any server.',
     aboutP2:
       'Review words with flip cards or a compact table, organize statuses (Learning, Mastered, Hidden), and export filtered decks to Anki as .apkg or .tsv files.',
+    aboutP3:
+      'This app does not include a built-in dictionary and links to Google Search instead. I wish it had one too, yet Google Search keeps the tool simple and works flexibly across any language. From another perspective, although it adds a small step, trying to retrieve a word from memory is what strengthens retention—so delaying the answer by a moment may actually help you remember it better.',
 
     toastLoaded: (fileName, count) => `Loaded ${fileName} (${count} words)`,
     toastSampleLoaded:
@@ -560,6 +563,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
       '本工具完全於瀏覽器本機透過 WebAssembly（sql.js）解析 Kindle 的 vocab.db，您的檔案與學習進度均保存於本機瀏覽器，不會上傳至任何伺服器。',
     aboutP2:
       '支援翻卡複習、表格總覽、單字狀態管理（學習中／已掌握／隱藏），以及一鍵匯出為 Anki 的 .apkg 牌組或 .tsv 表格。',
+    aboutP3:
+      '本工具未內建字典，改以 Google 搜尋連結替代，這點難免有些遺憾。不過 Google 搜尋既能維持工具簡潔，也能靈活對應各種語言，權衡之下仍保留了這個做法。換個角度看，雖然多了一點小步驟，但「試著提取記憶」正是加深記憶的關鍵——稍微延遲看到答案，或許反而更有助於記住單字。',
 
     toastLoaded: (fileName, count) => `已載入 ${fileName}（共 ${count} 個單字）`,
     toastSampleLoaded: '已載入範例資料，隨時可點右上角「更新」換成你的 vocab.db',
@@ -755,6 +760,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
       'このツールは WebAssembly（sql.js）を使用して、Kindle の vocab.db をブラウザ内で直接解析します。ファイルや学習ステータスが外部サーバーへ送信されることはありません。',
     aboutP2:
       'フラッシュカードや一覧表での復習、ステータス管理（学習中・習得済み・非表示）、および Anki 用の .apkg / .tsv 書き出しに対応しています。',
+    aboutP3:
+      '本ツールには辞書機能がなく、代わりに Google 検索リンクを提供している点は少し残念に思われるかもしれません。ただ、Google 検索なら仕組みをシンプルに保ちつつ、あらゆる言語に柔軟に対応できるため、検討のうえこの形を選びました。視点を変えれば、ひと手間増える分「思い出そうとする過程」が記憶の定着を促すため、答えを見るタイミングが少し遅れることも案外プラスに働くかもしれません。',
 
     toastLoaded: (fileName, count) => `${fileName} を読み込みました（${count} 件）`,
     toastSampleLoaded:
