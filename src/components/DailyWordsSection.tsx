@@ -134,30 +134,32 @@ export function DailyWordsSection({
               <p className="text-xs kv-muted">{t.dailyAllWordsMasteredSub}</p>
             </div>
           ) : allDone ? (
-            <div className="rounded-xl border kv-pill-mastered p-5 sm:p-6 text-center space-y-3">
-              <div className="text-2xl" aria-hidden="true">
-                {canStartBonus ? '🎉' : '🌟'}
-              </div>
-              <div className="space-y-1">
-                <div className="text-sm sm:text-base font-bold">
-                  {canStartBonus
-                    ? t.dailyRoundDoneTitle(totalInRound)
-                    : t.dailyFinalDoneTitle(totalMasteredInDaily)}
+            <div className="rounded-xl border kv-pill-mastered p-5 sm:p-6 space-y-3">
+              <div className="text-center space-y-2">
+                <div className="text-2xl" aria-hidden="true">
+                  {canStartBonus ? '🎉' : '🌟'}
                 </div>
-                <p className="text-xs kv-muted">
-                  {canStartBonus
-                    ? t.dailyRoundDoneSub(totalMasteredInDaily)
-                    : t.dailyFinalDoneSub}
-                </p>
+                <div className="space-y-1">
+                  <div className="text-sm sm:text-base font-bold">
+                    {canStartBonus
+                      ? t.dailyRoundDoneTitle(totalInRound)
+                      : t.dailyFinalDoneTitle(totalMasteredInDaily)}
+                  </div>
+                  <p className="text-xs kv-muted">
+                    {canStartBonus
+                      ? t.dailyRoundDoneSub(totalMasteredInDaily)
+                      : t.dailyFinalDoneSub}
+                  </p>
+                </div>
               </div>
               {canStartBonus && (
-                <div className="pt-1">
+                <div className="flex justify-end pt-1">
                   <button
                     type="button"
                     onClick={onStartBonusRound}
-                    className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold kv-btn-primary hover:opacity-90 transition shadow-sm min-h-[38px]"
+                    className="px-2.5 py-1 rounded-lg border kv-border kv-surface text-xs kv-muted hover:opacity-80 transition"
                   >
-                    {t.dailyFiveMoreBtn(MAX_DAILY_BONUS - bonusCount)}
+                    {t.dailyFiveMoreBtn}
                   </button>
                 </div>
               )}

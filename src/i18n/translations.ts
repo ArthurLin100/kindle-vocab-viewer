@@ -81,7 +81,7 @@ export interface TranslationStrings {
   dailyRoundDoneSub: (totalToday: number) => string;
   dailyFinalDoneTitle: (totalToday: number) => string;
   dailyFinalDoneSub: string;
-  dailyFiveMoreBtn: (remaining: number) => string;
+  dailyFiveMoreBtn: string;
 
   // Toolbar
   searchPlaceholder: string;
@@ -263,7 +263,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
       `Fantastic! All ${totalToday} daily challenge words complete!`,
     dailyFinalDoneSub:
       'You completed both bonus rounds today. Give your memory time to consolidate and come back tomorrow!',
-    dailyFiveMoreBtn: (remaining) => `5 More (${remaining} left today)`,
+    dailyFiveMoreBtn: '5 more',
 
     searchPlaceholder: 'Search words, stems, sentences, or books...',
     clearSearch: 'Clear search',
@@ -461,7 +461,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
       `太厲害了！今日 ${totalToday} 個單字挑戰全部圓滿完成！`,
     dailyFinalDoneSub:
       '今天已經完成 2 次額外加碼複習，讓大腦好好沉澱一下，明天再來繼續！',
-    dailyFiveMoreBtn: (remaining) => `再來 5 個（今日剩餘 ${remaining} 次）`,
+    dailyFiveMoreBtn: '再來 5 個',
 
     searchPlaceholder: '搜尋單字、原型、例句或書名...',
     clearSearch: '清除搜尋',
@@ -654,7 +654,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
       `素晴らしい！今日の ${totalToday} 語チャレンジを完全制覇しました！`,
     dailyFinalDoneSub:
       '本日の追加チャレンジ2回もすべて完了です。しっかり定着させて、また明日続けましょう！',
-    dailyFiveMoreBtn: (remaining) => `あと 5 語（本日残り ${remaining} 回）`,
+    dailyFiveMoreBtn: 'あと 5 語',
 
     searchPlaceholder: '単語・原形・例文・書名で検索...',
     clearSearch: '検索をクリア',
