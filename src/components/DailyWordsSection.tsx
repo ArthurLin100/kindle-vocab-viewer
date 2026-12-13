@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import {
   BookOpen,
+  CheckSquare,
   ChevronDown,
   ChevronUp,
   ExternalLink,
   RefreshCw,
   RotateCw,
   Sparkles,
+  Square,
 } from 'lucide-react';
 import type {
   BookInfo,
@@ -113,13 +115,19 @@ export function DailyWordsSection({
         onClick={() =>
           onChangeStatus(item.id, isMastered ? 'learning' : 'mastered')
         }
-        className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition min-h-[30px] whitespace-nowrap ${
+        aria-pressed={isMastered}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold transition min-h-[30px] whitespace-nowrap ${
           isMastered
             ? 'kv-pill-mastered'
             : 'kv-pill-learning hover:opacity-85'
         }`}
       >
-        {isMastered ? t.dailyMasteredDone : t.dailyMarkMastered}
+        {isMastered ? (
+          <CheckSquare className="w-3.5 h-3.5 shrink-0" />
+        ) : (
+          <Square className="w-3.5 h-3.5 shrink-0" />
+        )}
+        <span>{t.dailyMarkMastered}</span>
       </button>
     </div>
   );

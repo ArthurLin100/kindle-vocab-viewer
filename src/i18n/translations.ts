@@ -71,7 +71,6 @@ export interface TranslationStrings {
   dailyCollapse: string;
   dailyExpand: string;
   dailyMarkMastered: string;
-  dailyMasteredDone: string;
   dailySwap: string;
   dailyNoMoreToSwap: string;
   dailySwipeHint: string;
@@ -252,7 +251,6 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     dailyCollapse: 'Collapse',
     dailyExpand: 'Expand',
     dailyMarkMastered: 'Mastered',
-    dailyMasteredDone: '✓ Mastered',
     dailySwap: 'Swap',
     dailyNoMoreToSwap: 'No other learning words available to swap',
     dailySwipeHint: 'Swipe left or right to review today’s cards',
@@ -452,7 +450,6 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     dailyCollapse: '收起',
     dailyExpand: '展開',
     dailyMarkMastered: '已掌握',
-    dailyMasteredDone: '✓ 已掌握',
     dailySwap: '換一個',
     dailyNoMoreToSwap: '沒有其他學習中的單字可替換',
     dailySwipeHint: '← 左右滑動瀏覽今日單字卡 →',
@@ -647,7 +644,6 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     dailyCollapse: '閉じる',
     dailyExpand: '開く',
     dailyMarkMastered: '習得済み',
-    dailyMasteredDone: '✓ 習得済み',
     dailySwap: '変更',
     dailyNoMoreToSwap: '入れ替え可能な学習中の単語がありません',
     dailySwipeHint: '← 左右にスワイプして今日のカードを確認 →',
