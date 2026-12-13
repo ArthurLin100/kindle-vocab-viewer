@@ -26,31 +26,9 @@ export function Toolbar({
   const { t } = useI18n();
 
   return (
-    <section className="kv-surface border rounded-xl p-2.5 sm:p-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5">
-      {/* Search input: 16px on mobile prevents iOS Safari auto-zoom */}
-      <div className="relative flex-1 min-w-[180px]">
-        <Search className="w-4 h-4 kv-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={t.searchPlaceholder}
-          className="kv-input w-full pl-9 pr-8 py-2 sm:py-1.5 rounded-lg border text-base sm:text-sm"
-        />
-        {search && (
-          <button
-            type="button"
-            onClick={() => onSearchChange('')}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 kv-muted hover:opacity-80"
-            aria-label={t.clearSearch}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-
-      {/* Controls row */}
-      <div className="flex items-center justify-between sm:justify-end gap-2">
+    <section className="kv-surface border rounded-xl p-2.5 sm:p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      {/* Display controls (left on desktop, top row on mobile) */}
+      <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
         <button
           type="button"
           onClick={onOpenMobileDrawer}
@@ -103,6 +81,28 @@ export function Toolbar({
             <span>{t.viewTable}</span>
           </button>
         </div>
+      </div>
+
+      {/* Search input (far right on desktop; 16px on mobile prevents iOS Safari auto-zoom) */}
+      <div className="relative w-full sm:w-64 md:w-80 sm:ml-auto">
+        <Search className="w-4 h-4 kv-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder={t.searchPlaceholder}
+          className="kv-input w-full pl-9 pr-8 py-2 sm:py-1.5 rounded-lg border text-base sm:text-sm"
+        />
+        {search && (
+          <button
+            type="button"
+            onClick={() => onSearchChange('')}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 kv-muted hover:opacity-80"
+            aria-label={t.clearSearch}
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
       </div>
     </section>
   );
