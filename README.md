@@ -6,11 +6,9 @@ A pure client-side web app for browsing, reviewing, and exporting your Kindle `v
 
 Kindle e-readers include a built-in feature called **Vocabulary Builder**. Whenever you tap a word to look it up in the dictionary while reading on your Kindle, the device automatically records the word, its dictionary stem/reading, the full context sentence from the book, the book metadata, and your learning status (`Learning` / `Mastered`) inside an internal SQLite database named **`vocab.db`**.
 
-While Vocabulary Builder is handy on the Kindle itself, browsing a large lookup history, reviewing on a phone or computer, or turning those words into spaced-repetition flashcards in Anki is inconvenient on an e-ink screen. This tool lets you open your backed-up `vocab.db` directly in any browser to review words with flip cards, organize their learning status, and export them to Anki.
+While Vocabulary Builder is handy on the Kindle itself, it is difficult reviewing on a phone or computer. This tool lets you open your backed-up `vocab.db` directly in any browser to review words with flip cards, organize their learning status, and export them to Anki.
 
 ### How to Get `vocab.db` from Your Kindle
-
-> **Note:** `vocab.db` is stored inside a hidden folder on the **Kindle USB drive itself**—**not** in your computer's local system folder.
 
 1. Connect your Kindle e-reader to your computer using a USB cable.
 2. Open the mounted **Kindle drive** in your file manager.
