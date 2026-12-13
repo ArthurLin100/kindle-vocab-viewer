@@ -47,15 +47,11 @@ export function Footer({ onOpenAbout }: FooterProps) {
           href={SITE_CONFIG.buyMeACoffeeUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center hover:opacity-90 transition"
-          aria-label="Buy me a coffee"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border kv-border kv-surface-2 font-medium hover:opacity-85 transition no-underline"
+          style={{ color: 'var(--kv-text)' }}
         >
-          <img
-            src={SITE_CONFIG.buyMeACoffeeBadgeUrl}
-            alt="Buy me a coffee"
-            style={{ height: '30px' }}
-            loading="lazy"
-          />
+          <span aria-hidden="true">☕</span>
+          <span>Buy me a coffee</span>
         </a>
       </div>
     </footer>
