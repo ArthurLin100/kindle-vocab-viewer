@@ -1,6 +1,6 @@
 # Kindle Vocab (`vocab.db` Viewer & Anki Exporter)
 
-A pure client-side web app for browsing, reviewing, and exporting your Kindle `vocab.db` vocabulary list to Anki. Powered by WebAssembly (`sql.js`), your SQLite database is parsed locally in your browser and cached in `IndexedDB`—nothing is ever uploaded to a server.
+A pure client-side web app for browsing, reviewing, and exporting your Kindle `vocab.db` (or KOReader `vocabulary_builder.sqlite3`) vocabulary list to Anki. Powered by WebAssembly (`sql.js`), your SQLite database is parsed locally in your browser and cached in `IndexedDB`—nothing is ever uploaded to a server.
 
 **Live Demo:** https://arthurlin100.github.io/kindle-vocab-viewer/
 
@@ -20,13 +20,15 @@ While Vocabulary Builder is handy on the Kindle itself, it is difficult reviewin
 4. Navigate to **`<Kindle Drive>/system/vocabulary/vocab.db`** and copy `vocab.db` to a folder on your computer (or phone).
 5. Open this web app and select or drag in your copied `vocab.db` file.
 
+*(Using **KOReader**? You can also load `koreader/settings/vocabulary_builder.sqlite3` directly—all entries default to **Learning** and are automatically detected.)*
+
 ### Sample `vocab.db`
 
 A sample database ([sample-vocab.db](https://arthurlin100.github.io/kindle-vocab-viewer/sample-vocab.db)) is provided for testing, with entries drawn from public-domain classic literature.
 
 ## Features
 
-- **100% Client-Side SQLite Parsing**: Parse `vocab.db` locally in your browser via WebAssembly (`sql.js`), auto-merge duplicate Kindle store books by ASIN, and remember your last-used folder in supported desktop browsers.
+- **100% Client-Side SQLite Parsing**: Auto-detects and parses both Kindle `vocab.db` (merging duplicate Kindle store books by ASIN) and KOReader `vocabulary_builder.sqlite3` locally via WebAssembly (`sql.js`), remembering your last-used folder in supported desktop browsers.
 - **Today's Words**: Collapsible daily batch of 5 learning cards prioritizing words closest to 7+ days since last flipped or added, with **Mastered**, **Hide**, and **Swap** actions, completion encouragement, and up to 2 optional bonus rounds per day.
 - **Progress Visualization**: Collapsible mastery donut chart (synced with book/language filters), daily cumulative mastery trend chart (7D / 30D / All), and live daily `+N` badge.
 - **Flip Cards, Table View & Flexible Sorting**: Review with 3D flip cards (front: word + highlighted context; back: stem, book source, lookup history, Google Search) or a compact table; sort by newest, oldest, **recently flipped**, most lookups, or A–Z.

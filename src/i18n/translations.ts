@@ -312,12 +312,12 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     welcomeTitle: 'Load Your Kindle vocab.db',
     welcomeDesc:
       'Browse and review your Kindle vocabulary lookups with flip cards locally in your browser, and export directly to Anki (.apkg / .tsv).',
-    dropzoneIdle: 'Click to choose a file, or drag & drop vocab.db here',
-    dropzoneSubhint: 'Choose the vocab.db file you backed up from your Kindle',
+    dropzoneIdle: 'Click to choose a file, or drag & drop your vocabulary DB here',
+    dropzoneSubhint: 'Supports Kindle vocab.db and KOReader vocabulary_builder.sqlite3',
     dropzoneParsing: 'Parsing database...',
-    kindleSourceTitle: 'Where to find vocab.db on your Kindle',
+    kindleSourceTitle: 'Where to find your vocabulary database',
     kindleSourceGuide:
-      'Connect your Kindle via USB and open the Kindle drive (not your computer\'s system folder). Enable showing hidden & protected system files, then copy vocab.db from Kindle Drive → system → vocabulary.',
+      'Kindle: connect via USB, open the Kindle drive (not your computer\'s system folder), enable hidden & protected system files, and copy system → vocabulary → vocab.db. KOReader: copy koreader/settings/vocabulary_builder.sqlite3.',
     selectVocabDb: 'Select vocab.db',
     trySampleData: 'Try Sample Data',
     privacyNote: '100% local in your browser — your file is never uploaded',
@@ -378,7 +378,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     errInvalidSqlite:
       'Could not read this file. Please select a valid SQLite vocab.db file.',
     errMissingWordsTable:
-      'This file is not a valid Kindle vocab.db (missing WORDS table). Please copy vocab.db from your Kindle USB drive (system → vocabulary, with hidden system files shown).',
+      'Unrecognized database format (expected Kindle WORDS table or KOReader vocabulary table). Please select Kindle vocab.db or KOReader vocabulary_builder.sqlite3.',
     errParseFailed: 'Failed to parse vocab.db.',
 
     langNames: {
@@ -510,12 +510,12 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     welcomeTitle: '載入你的 Kindle vocab.db',
     welcomeDesc:
       '純前端本機解析，以翻卡或表格瀏覽你在 Kindle 查過的生字與例句，並支援匯出 Anki（.apkg / .tsv）。',
-    dropzoneIdle: '點擊選擇檔案，或將 vocab.db 拖曳到此處',
-    dropzoneSubhint: '請選擇你從 Kindle 備份出來的 vocab.db 檔案',
+    dropzoneIdle: '點擊選擇檔案，或將生字資料庫拖曳到此處',
+    dropzoneSubhint: '支援 Kindle vocab.db 與 KOReader vocabulary_builder.sqlite3',
     dropzoneParsing: '正在解析資料庫...',
-    kindleSourceTitle: '如何從 Kindle 取得 vocab.db？',
+    kindleSourceTitle: '如何取得生字資料庫？',
     kindleSourceGuide:
-      '將 Kindle 以 USB 連接電腦並開啟「Kindle 磁碟機」（不是電腦本機的 system 資料夾），開啟「顯示隱藏的系統檔案」後，即可從「Kindle 磁碟機 → system → vocabulary」複製 vocab.db。',
+      'Kindle：以 USB 連接電腦並開啟「Kindle 磁碟機」（非電腦本機 system 資料夾），顯示隱藏系統檔後從「system → vocabulary」複製 vocab.db。KOReader：從「koreader/settings/vocabulary_builder.sqlite3」複製。',
     selectVocabDb: '選擇 vocab.db 檔案',
     trySampleData: '先載入範例資料體驗',
     privacyNote: '檔案僅在您的瀏覽器本機解析，完全不會上傳至網路',
@@ -574,7 +574,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     toastExportSuccess: (file, count) => `已下載 ${file}（共 ${count} 張卡片）`,
     errInvalidSqlite: '無法讀取此檔案，請確認選擇的是完整的 SQLite 格式 vocab.db 檔案。',
     errMissingWordsTable:
-      '這個檔案不是有效的 Kindle vocab.db（找不到 WORDS 資料表）。請從 USB 連接的 Kindle 磁碟機內「system → vocabulary」（需顯示隱藏的系統檔）複製 vocab.db。',
+      '無法辨識此資料庫格式（找不到 Kindle 的 WORDS 或 KOReader 的 vocabulary 資料表）。請選擇 Kindle 的 vocab.db 或 KOReader 的 vocabulary_builder.sqlite3。',
     errParseFailed: '解析 vocab.db 時發生未知錯誤。',
 
     langNames: {
@@ -707,12 +707,12 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     welcomeTitle: 'Kindle の vocab.db を読み込む',
     welcomeDesc:
       'ブラウザ上でローカルに Kindle の単語履歴を解析し、フラッシュカードで復習したり Anki（.apkg / .tsv）へ書き出せます。',
-    dropzoneIdle: 'クリックしてファイルを選択、または vocab.db をドラッグ＆ドロップ',
-    dropzoneSubhint: 'Kindle からバックアップした vocab.db ファイルを選択してください',
+    dropzoneIdle: 'クリックしてファイルを選択、または単語データベースをドラッグ＆ドロップ',
+    dropzoneSubhint: 'Kindle の vocab.db および KOReader の vocabulary_builder.sqlite3 に対応',
     dropzoneParsing: 'データベースを解析中...',
-    kindleSourceTitle: 'Kindle から vocab.db を取得する方法',
+    kindleSourceTitle: '単語データベースの取得方法',
     kindleSourceGuide:
-      'Kindle を USB でパソコンに接続し、Kindle ドライブ（PC 本体のシステムフォルダではありません）を開いて「隠しファイル／保護されたシステムファイル」を表示すると、「Kindle ドライブ → system → vocabulary」内から vocab.db をコピーできます。',
+      'Kindle：USB 接続で Kindle ドライブ（PC 本体のシステムフォルダではありません）を開き、隠しシステムファイルを表示して「system → vocabulary → vocab.db」をコピー。KOReader：「koreader/settings/vocabulary_builder.sqlite3」をコピーしてください。',
     selectVocabDb: 'vocab.db を選択',
     trySampleData: 'サンプルデータで試す',
     privacyNote: '処理はすべてブラウザ内で完結し、ファイルは一切アップロードされません',
@@ -773,7 +773,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     errInvalidSqlite:
       'ファイルを読み込めませんでした。正しい SQLite 形式の vocab.db を選択してください。',
     errMissingWordsTable:
-      '有効な Kindle vocab.db ではありません（WORDS テーブルが見つかりません）。USB 接続した Kindle ドライブ内の「system → vocabulary」（隠しシステムファイルを表示）から vocab.db をコピーしてください。',
+      '対応していないデータベース形式です（Kindle の WORDS テーブルまたは KOReader の vocabulary テーブルが見つかりません）。Kindle の vocab.db または KOReader の vocabulary_builder.sqlite3 を選択してください。',
     errParseFailed: 'vocab.db の解析に失敗しました。',
 
     langNames: {
