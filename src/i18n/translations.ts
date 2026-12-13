@@ -90,8 +90,10 @@ export interface TranslationStrings {
   welcomeTitle: string;
   welcomeDesc: string;
   dropzoneIdle: string;
+  dropzoneSubhint: string;
   dropzoneParsing: string;
-  kindlePathLabel: string;
+  kindleSourceTitle: string;
+  kindleSourceGuide: string;
   selectVocabDb: string;
   trySampleData: string;
   privacyNote: string;
@@ -101,6 +103,8 @@ export interface TranslationStrings {
   currentFileLabel: string;
   uploadModalDesc: string;
   uploadDropzoneIdle: string;
+  uploadDropzoneLastFile: (fileName: string) => string;
+  uploadDropzoneDefaultHint: string;
   clearLoadedFile: string;
   cancel: string;
   sampleFileName: string;
@@ -229,8 +233,11 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     welcomeDesc:
       'Browse and review your Kindle vocabulary lookups with flip cards locally in your browser, and export directly to Anki (.apkg / .tsv).',
     dropzoneIdle: 'Click to choose a file, or drag & drop vocab.db here',
+    dropzoneSubhint: 'Choose the vocab.db file you backed up from your Kindle',
     dropzoneParsing: 'Parsing database...',
-    kindlePathLabel: 'Kindle path: /system/vocabulary/vocab.db',
+    kindleSourceTitle: 'Where to find vocab.db on your Kindle',
+    kindleSourceGuide:
+      'Connect your Kindle via USB and open the Kindle drive (not your computer\'s system folder). Enable showing hidden & protected system files, then copy vocab.db from Kindle Drive → system → vocabulary.',
     selectVocabDb: 'Select vocab.db',
     trySampleData: 'Try Sample Data',
     privacyNote: '100% local in your browser — your file is never uploaded',
@@ -242,6 +249,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     uploadModalDesc:
       'Everything runs locally in your browser without uploading files. When loading an updated vocab.db, any word statuses you changed here will be preserved automatically.',
     uploadDropzoneIdle: 'Click to select or drag a new vocab.db here',
+    uploadDropzoneLastFile: (fileName) => `Last loaded file: ${fileName}`,
+    uploadDropzoneDefaultHint: 'Select your backed-up vocab.db file',
     clearLoadedFile: 'Clear Loaded File',
     cancel: 'Cancel',
     sampleFileName: 'sample-vocab.db (Sample)',
@@ -287,7 +296,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     errInvalidSqlite:
       'Could not read this file. Please select a valid SQLite vocab.db file.',
     errMissingWordsTable:
-      'This file is not a valid Kindle vocab.db (missing WORDS table). Please locate it at /system/vocabulary/vocab.db on your Kindle.',
+      'This file is not a valid Kindle vocab.db (missing WORDS table). Please copy vocab.db from your Kindle USB drive (system → vocabulary, with hidden system files shown).',
     errParseFailed: 'Failed to parse vocab.db.',
 
     langNames: {
@@ -379,8 +388,11 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     welcomeDesc:
       '純前端本機解析，以翻卡或表格瀏覽你在 Kindle 查過的生字與例句，並支援匯出 Anki（.apkg / .tsv）。',
     dropzoneIdle: '點擊選擇檔案，或將 vocab.db 拖曳到此處',
+    dropzoneSubhint: '請選擇你從 Kindle 備份出來的 vocab.db 檔案',
     dropzoneParsing: '正在解析資料庫...',
-    kindlePathLabel: 'Kindle 路徑：/system/vocabulary/vocab.db',
+    kindleSourceTitle: '如何從 Kindle 取得 vocab.db？',
+    kindleSourceGuide:
+      '將 Kindle 以 USB 連接電腦並開啟「Kindle 磁碟機」（不是電腦本機的 system 資料夾），開啟「顯示隱藏的系統檔案」後，即可從「Kindle 磁碟機 → system → vocabulary」複製 vocab.db。',
     selectVocabDb: '選擇 vocab.db 檔案',
     trySampleData: '先載入範例資料體驗',
     privacyNote: '檔案僅在您的瀏覽器本機解析，完全不會上傳至網路',
@@ -392,6 +404,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     uploadModalDesc:
       '所有解析都在瀏覽器本機完成，檔案不會上傳到伺服器。匯入新版 vocab.db 時，您在網頁上已設定好的單字狀態會自動保留。',
     uploadDropzoneIdle: '點擊選擇或拖曳新的 vocab.db 到此處',
+    uploadDropzoneLastFile: (fileName) => `上次載入檔案：${fileName}`,
+    uploadDropzoneDefaultHint: '請選擇你備份好的 vocab.db 檔案',
     clearLoadedFile: '清除已載入檔案',
     cancel: '取消',
     sampleFileName: 'sample-vocab.db（範例資料）',
@@ -435,7 +449,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     toastExportSuccess: (file, count) => `已下載 ${file}（共 ${count} 張卡片）`,
     errInvalidSqlite: '無法讀取此檔案，請確認選擇的是完整的 SQLite 格式 vocab.db 檔案。',
     errMissingWordsTable:
-      '這個檔案不是有效的 Kindle vocab.db（找不到 WORDS 資料表）。請從 Kindle 的 /system/vocabulary/vocab.db 取得檔案。',
+      '這個檔案不是有效的 Kindle vocab.db（找不到 WORDS 資料表）。請從 USB 連接的 Kindle 磁碟機內「system → vocabulary」（需顯示隱藏的系統檔）複製 vocab.db。',
     errParseFailed: '解析 vocab.db 時發生未知錯誤。',
 
     langNames: {
@@ -528,8 +542,11 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     welcomeDesc:
       'ブラウザ上でローカルに Kindle の単語履歴を解析し、フラッシュカードで復習したり Anki（.apkg / .tsv）へ書き出せます。',
     dropzoneIdle: 'クリックしてファイルを選択、または vocab.db をドラッグ＆ドロップ',
+    dropzoneSubhint: 'Kindle からバックアップした vocab.db ファイルを選択してください',
     dropzoneParsing: 'データベースを解析中...',
-    kindlePathLabel: 'Kindle 内のパス：/system/vocabulary/vocab.db',
+    kindleSourceTitle: 'Kindle から vocab.db を取得する方法',
+    kindleSourceGuide:
+      'Kindle を USB でパソコンに接続し、Kindle ドライブ（PC 本体のシステムフォルダではありません）を開いて「隠しファイル／保護されたシステムファイル」を表示すると、「Kindle ドライブ → system → vocabulary」内から vocab.db をコピーできます。',
     selectVocabDb: 'vocab.db を選択',
     trySampleData: 'サンプルデータで試す',
     privacyNote: '処理はすべてブラウザ内で完結し、ファイルは一切アップロードされません',
@@ -541,6 +558,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     uploadModalDesc:
       'すべての処理はブラウザ内でローカルに実行されます。新しい vocab.db を読み込んでも、ここで変更した学習ステータスは自動的に保持されます。',
     uploadDropzoneIdle: 'クリックして選択、または新しい vocab.db をドロップ',
+    uploadDropzoneLastFile: (fileName) => `前回の読み込みファイル：${fileName}`,
+    uploadDropzoneDefaultHint: 'バックアップ済みの vocab.db ファイルを選択してください',
     clearLoadedFile: '読み込みデータを消去',
     cancel: 'キャンセル',
     sampleFileName: 'sample-vocab.db（サンプル）',
@@ -586,7 +605,7 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     errInvalidSqlite:
       'ファイルを読み込めませんでした。正しい SQLite 形式の vocab.db を選択してください。',
     errMissingWordsTable:
-      '有効な Kindle vocab.db ではありません（WORDS テーブルが見つかりません）。Kindle の /system/vocabulary/vocab.db を指定してください。',
+      '有効な Kindle vocab.db ではありません（WORDS テーブルが見つかりません）。USB 接続した Kindle ドライブ内の「system → vocabulary」（隠しシステムファイルを表示）から vocab.db をコピーしてください。',
     errParseFailed: 'vocab.db の解析に失敗しました。',
 
     langNames: {

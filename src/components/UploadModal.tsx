@@ -1,12 +1,14 @@
 import { useRef, useState, type DragEvent } from 'react';
 import { FileUp, Trash2, X } from 'lucide-react';
 import { useI18n } from '../i18n/LocaleContext';
+import { pickVocabDbFile } from '../lib/filePicker';
 
 interface UploadModalProps {
   open: boolean;
   isLoading: boolean;
   error: string | null;
   currentFileName?: string;
+  isSample?: boolean;
   onClose: () => void;
   onSelectFile: (file: File) => void;
   onClearData: () => void;
@@ -17,6 +19,7 @@ export function UploadModal({
   isLoading,
   error,
   currentFileName,
+  isSample,
   onClose,
   onSelectFile,
   onClearData,
@@ -27,12 +30,27 @@ export function UploadModal({
 
   if (!open) return null;
 
+  const handleOpenPicker = async () => {
+    if (isLoading) return;
+    const result = await pickVocabDbFile();
+    if (result === 'unsupported') {
+      inputRef.current?.click();
+    } else if (result instanceof File) {
+      onSelectFile(result);
+    }
+  };
+
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();
     setDragging(false);
     const file = e.dataTransfer.files?.[0];
     if (file) onSelectFile(file);
   };
+
+  const dropzoneSubtext =
+    currentFileName && !isSample
+      ? t.uploadDropzoneLastFile(currentFileName)
+      : t.uploadDropzoneDefaultHint;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -70,13 +88,13 @@ export function UploadModal({
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
-          onClick={() => inputRef.current?.click()}
+          onClick={handleOpenPicker}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              inputRef.current?.click();
+              void handleOpenPicker();
             }
           }}
           className={`border-2 border-dashed rounded-xl p-6 cursor-pointer text-center space-y-2 transition ${
@@ -87,9 +105,7 @@ export function UploadModal({
           <div className="text-xs sm:text-sm font-medium">
             {isLoading ? t.dropzoneParsing : t.uploadDropzoneIdle}
           </div>
-          <div className="text-xs kv-muted font-mono">
-            /system/vocabulary/vocab.db
-          </div>
+          <div className="text-xs kv-muted truncate">{dropzoneSubtext}</div>
           <input
             ref={inputRef}
             type="file"

@@ -5,6 +5,7 @@ const DB_VERSION = 1;
 const STORE_NAME = 'kv';
 const DATASET_KEY = 'dataset';
 const OVERRIDES_KEY = 'status_overrides';
+const LAST_FILE_HANDLE_KEY = 'last_file_handle';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -89,4 +90,20 @@ export async function loadStatusOverrides(): Promise<StatusOverrides> {
 
 export async function saveStatusOverrides(overrides: StatusOverrides): Promise<void> {
   await idbSet(OVERRIDES_KEY, overrides);
+}
+
+export async function loadLastFileHandle(): Promise<FileSystemFileHandle | null> {
+  try {
+    return await idbGet<FileSystemFileHandle>(LAST_FILE_HANDLE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveLastFileHandle(handle: FileSystemFileHandle): Promise<void> {
+  try {
+    await idbSet(LAST_FILE_HANDLE_KEY, handle);
+  } catch {
+    // Ignore browsers that cannot clone FileSystemFileHandle into IndexedDB
+  }
 }

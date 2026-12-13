@@ -525,6 +525,7 @@ export function App() {
         isLoading={isParsingFile}
         error={parseError}
         currentFileName={displayFileName}
+        isSample={dataset?.isSample}
         onClose={() => setUploadModalOpen(false)}
         onSelectFile={handleSelectFile}
         onClearData={handleClearData}

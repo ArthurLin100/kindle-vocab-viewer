@@ -1,6 +1,7 @@
 import { useRef, useState, type DragEvent } from 'react';
-import { BookMarked, FileUp, ShieldCheck, Sparkles } from 'lucide-react';
+import { BookMarked, FileUp, Info, ShieldCheck, Sparkles } from 'lucide-react';
 import { useI18n } from '../i18n/LocaleContext';
+import { pickVocabDbFile } from '../lib/filePicker';
 
 interface WelcomeUploadProps {
   isLoading: boolean;
@@ -18,6 +19,16 @@ export function WelcomeUpload({
   const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+
+  const handleOpenPicker = async () => {
+    if (isLoading) return;
+    const result = await pickVocabDbFile();
+    if (result === 'unsupported') {
+      inputRef.current?.click();
+    } else if (result instanceof File) {
+      onSelectFile(result);
+    }
+  };
 
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();
@@ -50,13 +61,13 @@ export function WelcomeUpload({
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={handleDrop}
-          onClick={() => inputRef.current?.click()}
+          onClick={handleOpenPicker}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              inputRef.current?.click();
+              void handleOpenPicker();
             }
           }}
           className={`border-2 border-dashed rounded-xl p-6 sm:p-8 cursor-pointer transition space-y-3 ${
@@ -68,9 +79,7 @@ export function WelcomeUpload({
             <div className="text-sm font-semibold">
               {isLoading ? t.dropzoneParsing : t.dropzoneIdle}
             </div>
-            <div className="text-xs kv-muted font-mono break-all">
-              {t.kindlePathLabel}
-            </div>
+            <div className="text-xs kv-muted">{t.dropzoneSubhint}</div>
           </div>
           <input
             ref={inputRef}
@@ -95,7 +104,7 @@ export function WelcomeUpload({
           <button
             type="button"
             disabled={isLoading}
-            onClick={() => inputRef.current?.click()}
+            onClick={handleOpenPicker}
             className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-sm font-semibold kv-btn-primary hover:opacity-90 disabled:opacity-50 transition min-h-[42px]"
           >
             {t.selectVocabDb}
@@ -111,7 +120,16 @@ export function WelcomeUpload({
           </button>
         </div>
 
-        <div className="pt-3 border-t kv-border flex items-center justify-center gap-1.5 text-xs kv-muted">
+        {/* Accurate Kindle USB drive instructions */}
+        <div className="kv-surface-2 border kv-border rounded-xl p-3.5 text-left text-xs space-y-1">
+          <div className="font-semibold flex items-center gap-1.5">
+            <Info className="w-3.5 h-3.5 shrink-0 kv-muted" />
+            <span>{t.kindleSourceTitle}</span>
+          </div>
+          <p className="kv-muted leading-relaxed">{t.kindleSourceGuide}</p>
+        </div>
+
+        <div className="pt-2 border-t kv-border flex items-center justify-center gap-1.5 text-xs kv-muted">
           <ShieldCheck className="w-4 h-4 shrink-0" />
           <span>{t.privacyNote}</span>
         </div>
