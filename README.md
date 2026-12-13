@@ -2,6 +2,8 @@
 
 A pure client-side web app for browsing, reviewing, and exporting your Kindle `vocab.db` vocabulary list to Anki. Powered by WebAssembly (`sql.js`), your SQLite database is parsed locally in your browser and cached in `IndexedDB`—nothing is ever uploaded to a server.
 
+**Live Demo:** https://arthurlin100.github.io/kindle-vocab-viewer/
+
 ## Background
 
 Kindle e-readers include a built-in feature called **Vocabulary Builder**. Whenever you tap a word to look it up in the dictionary while reading on your Kindle, the device automatically records the word, its dictionary stem/reading, the full context sentence from the book, the book metadata, and your learning status (`Learning` / `Mastered`) inside an internal SQLite database named **`vocab.db`**.
@@ -40,17 +42,3 @@ Build for production:
 ```bash
 npm run build
 ```
-
-## Deploying to GitHub Pages
-
-1. If your GitHub repository uses a different name than `kindle-vocab-viewer`, update `githubRepoUrl` in `src/config/site.ts`.
-2. Push this project to your GitHub `main` branch:
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git branch -M main
-   git remote add origin https://github.com/ArthurLin100/kindle-vocab-viewer.git
-   git push -u origin main
-   ```
-3. In your GitHub repository, go to **Settings → Pages → Source** and select **GitHub Actions**. Every push to `main` will automatically build and publish the site.
