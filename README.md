@@ -20,8 +20,6 @@ While Vocabulary Builder is handy on the Kindle itself, it is difficult reviewin
 4. Navigate to **`<Kindle Drive>/system/vocabulary/vocab.db`** and copy `vocab.db` to a folder on your computer (or phone).
 5. Open this web app and select or drag in your copied `vocab.db` file.
 
-*(Using **KOReader**? You can also load `koreader/settings/vocabulary_builder.sqlite3` directly—all entries default to **Learning** and are automatically detected.)*
-
 ### Sample `vocab.db`
 
 A sample database ([sample-vocab.db](https://arthurlin100.github.io/kindle-vocab-viewer/sample-vocab.db)) is provided for testing, with entries drawn from public-domain classic literature.
@@ -38,7 +36,7 @@ A sample database ([sample-vocab.db](https://arthurlin100.github.io/kindle-vocab
 
 ### Why No Built-in Dictionary?
 
-This app does not include a built-in dictionary and links to Google Search instead. I wish it had one too, yet Google Search keeps the tool simple and works flexibly across any language. From another perspective, although it adds a small step, trying to retrieve a word from memory is what strengthens retention—so delaying the answer by a moment may actually help you remember it better.
+This app does not include a built-in dictionary and links to Google Search instead. I wish it had one too, yet Google Search keeps the tool simple and works flexibly across any language. From another perspective, although it adds a small step, trying to retrieve a word from memory is what strengthens retention—so delaying the answer by a moment may actually help you remember it better. 😉
 
 ## Local Development
 
