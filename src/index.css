@@ -24,6 +24,9 @@
   --kv-mastered-bg: #d1fae5;
   --kv-mastered-text: #065f46;
   --kv-mastered-border: #a7f3d0;
+  --kv-daily-done-bg: #eef4f2;
+  --kv-daily-done-text: #28594f;
+  --kv-daily-done-border: #cdded9;
   --kv-hidden-bg: #e7e5e4;
   --kv-hidden-text: #57534e;
   --kv-hidden-border: #d6d3d1;
@@ -55,6 +58,9 @@
   --kv-mastered-bg: rgba(16, 185, 129, 0.15);
   --kv-mastered-text: #34d399;
   --kv-mastered-border: rgba(16, 185, 129, 0.35);
+  --kv-daily-done-bg: #142120;
+  --kv-daily-done-text: #7dd3c0;
+  --kv-daily-done-border: #264440;
   --kv-hidden-bg: rgba(148, 163, 184, 0.14);
   --kv-hidden-text: #cbd5e1;
   --kv-hidden-border: rgba(148, 163, 184, 0.28);
@@ -131,6 +137,12 @@ body {
   background-color: var(--kv-mastered-bg);
   color: var(--kv-mastered-text);
   border-color: var(--kv-mastered-border);
+}
+
+.kv-daily-done {
+  background-color: var(--kv-daily-done-bg);
+  color: var(--kv-daily-done-text);
+  border-color: var(--kv-daily-done-border);
 }
 
 .kv-pill-hidden {

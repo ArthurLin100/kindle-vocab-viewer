@@ -178,7 +178,7 @@ export function DailyWordsSection({
       {expanded && (
         <div className="space-y-2.5">
           {totalInRound === 0 ? (
-            <div className="rounded-xl border kv-pill-mastered p-5 text-center space-y-1.5">
+            <div className="rounded-xl border kv-daily-done p-5 text-center space-y-1.5">
               <div className="text-2xl" aria-hidden="true">
                 🌟
               </div>
@@ -186,7 +186,7 @@ export function DailyWordsSection({
               <p className="text-xs kv-muted">{t.dailyAllWordsMasteredSub}</p>
             </div>
           ) : allDone ? (
-            <div className="rounded-xl border kv-pill-mastered p-5 sm:p-6 space-y-3">
+            <div className="rounded-xl border kv-daily-done p-5 sm:p-6 space-y-3">
               <div className="text-center space-y-2">
                 <div className="text-2xl" aria-hidden="true">
                   {canStartBonus ? '🎉' : '🌟'}
@@ -254,7 +254,7 @@ export function DailyWordsSection({
                         {/* FRONT */}
                         <div
                           className={`flip-face border rounded-xl p-4 flex flex-col justify-between gap-2.5 ${
-                            isMastered ? 'kv-pill-mastered' : 'kv-surface-2'
+                            isMastered ? 'kv-daily-done' : 'kv-surface-2'
                           }`}
                         >
                           <div className="space-y-2">
@@ -303,7 +303,7 @@ export function DailyWordsSection({
                         {/* BACK */}
                         <div
                           className={`flip-face flip-face-back border rounded-xl p-4 flex flex-col justify-between gap-2.5 ${
-                            isMastered ? 'kv-pill-mastered' : 'kv-surface-back'
+                            isMastered ? 'kv-daily-done' : 'kv-surface-back'
                           }`}
                         >
                           <div className="space-y-2">
