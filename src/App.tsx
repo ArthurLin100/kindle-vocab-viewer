@@ -214,22 +214,57 @@ export function App() {
 
     const reconcile = (prev: DailyWordsState | null): DailyWordsState | null => {
       if (prev && prev.date === todayKey) {
-        const validIds = prev.wordIds.filter((id) => {
+        const skippedSet = new Set(prev.skippedIds ?? []);
+        const keptSet = new Set<string>();
+        const slots: Array<string | null> = prev.wordIds.map((id) => {
           const w = wordMap.get(id);
-          return w && w.effectiveStatus !== 'hidden';
+          if (w && w.effectiveStatus !== 'hidden') {
+            keptSet.add(id);
+            return id;
+          }
+          return null;
         });
 
-        const needMore = DAILY_BATCH_SIZE - validIds.length;
-        let nextIds = validIds;
+        const missingSlots = slots.filter((s) => s === null).length;
+        const shortCount = Math.max(0, DAILY_BATCH_SIZE - slots.length);
+        const needMore = missingSlots + shortCount;
+
+        let nextIds: string[];
         if (needMore > 0) {
-          const fill = pickDailyWordIds(
+          const excludeWithSkipped = new Set([...keptSet, ...skippedSet]);
+          let fill = pickDailyWordIds(
             displayWords,
             activeFlipHistory,
-            new Set(validIds),
+            excludeWithSkipped,
             Date.now(),
             needMore
           );
-          nextIds = [...validIds, ...fill];
+          if (fill.length < needMore) {
+            const fallbackExclude = new Set([...keptSet, ...fill]);
+            const extra = pickDailyWordIds(
+              displayWords,
+              activeFlipHistory,
+              fallbackExclude,
+              Date.now(),
+              needMore - fill.length
+            );
+            fill = [...fill, ...extra];
+          }
+
+          let fillIdx = 0;
+          nextIds = [];
+          for (const slot of slots) {
+            if (slot !== null) {
+              nextIds.push(slot);
+            } else if (fillIdx < fill.length) {
+              nextIds.push(fill[fillIdx++]);
+            }
+          }
+          while (fillIdx < fill.length) {
+            nextIds.push(fill[fillIdx++]);
+          }
+        } else {
+          nextIds = slots.filter((s): s is string => s !== null);
         }
 
         const unchanged =
@@ -247,7 +282,7 @@ export function App() {
         Date.now(),
         DAILY_BATCH_SIZE
       );
-      return { date: todayKey, wordIds: freshIds, bonusCount: 0 };
+      return { date: todayKey, wordIds: freshIds, bonusCount: 0, skippedIds: [] };
     };
 
     if (dataset.isSample) {
@@ -280,6 +315,80 @@ export function App() {
     );
   }, [displayWords, activeDailyState]);
 
+  const handleSwapDailyWord = useCallback(
+    (wordId: string) => {
+      if (!dataset) return;
+      const todayKey = getLocalDateKey();
+      const current = dataset.isSample ? sampleDailyWordsState : dailyWordsState;
+      if (!current || current.date !== todayKey) return;
+
+      const idx = current.wordIds.indexOf(wordId);
+      if (idx === -1) return;
+
+      const prevSkipped = current.skippedIds ?? [];
+      const nextSkippedSet = new Set([...prevSkipped, wordId]);
+      const excludeWithSkipped = new Set([...current.wordIds, ...nextSkippedSet]);
+
+      let picked = pickDailyWordIds(
+        displayWords,
+        activeFlipHistory,
+        excludeWithSkipped,
+        Date.now(),
+        1
+      );
+
+      let nextSkipped = Array.from(nextSkippedSet);
+      // If all other learning words were already swapped once today, cycle cleanly
+      if (picked.length === 0) {
+        picked = pickDailyWordIds(
+          displayWords,
+          activeFlipHistory,
+          new Set(current.wordIds),
+          Date.now(),
+          1
+        );
+        nextSkipped = [wordId];
+      }
+
+      if (picked.length === 0) {
+        showToast(t.dailyNoMoreToSwap);
+        return;
+      }
+
+      const replacementId = picked[0];
+      const nextWordIds = [...current.wordIds];
+      nextWordIds[idx] = replacementId;
+
+      const nextState: DailyWordsState = {
+        ...current,
+        wordIds: nextWordIds,
+        skippedIds: nextSkipped,
+      };
+
+      setFlippedIds((prev) => {
+        const copy = new Set(prev);
+        copy.delete(replacementId);
+        return copy;
+      });
+
+      if (dataset.isSample) {
+        setSampleDailyWordsState(nextState);
+      } else {
+        setDailyWordsState(nextState);
+        void saveDailyWords(nextState);
+      }
+    },
+    [
+      dataset,
+      sampleDailyWordsState,
+      dailyWordsState,
+      displayWords,
+      activeFlipHistory,
+      showToast,
+      t.dailyNoMoreToSwap,
+    ]
+  );
+
   const handleStartBonusRound = useCallback(() => {
     if (!dataset) return;
     const todayKey = getLocalDateKey();
@@ -287,20 +396,33 @@ export function App() {
     const currentBonus = current?.date === todayKey ? current.bonusCount : 0;
     if (currentBonus >= MAX_DAILY_BONUS) return;
 
-    const excludeIds = new Set(current?.wordIds ?? []);
-    const nextIds = pickDailyWordIds(
+    const prevSkipped = current?.skippedIds ?? [];
+    const excludeWithSkipped = new Set([...(current?.wordIds ?? []), ...prevSkipped]);
+    let nextIds = pickDailyWordIds(
       displayWords,
       activeFlipHistory,
-      excludeIds,
+      excludeWithSkipped,
       Date.now(),
       DAILY_BATCH_SIZE
     );
+    if (nextIds.length < DAILY_BATCH_SIZE) {
+      const fallbackExclude = new Set([...(current?.wordIds ?? []), ...nextIds]);
+      const extra = pickDailyWordIds(
+        displayWords,
+        activeFlipHistory,
+        fallbackExclude,
+        Date.now(),
+        DAILY_BATCH_SIZE - nextIds.length
+      );
+      nextIds = [...nextIds, ...extra];
+    }
     if (nextIds.length === 0) return;
 
     const nextState: DailyWordsState = {
       date: todayKey,
       wordIds: nextIds,
       bonusCount: currentBonus + 1,
+      skippedIds: prevSkipped,
     };
 
     // Start newly drawn cards face-up
@@ -737,6 +859,7 @@ export function App() {
               hasMoreLearningWords={hasMoreLearningWordsForDaily}
               onToggleFlip={handleToggleFlip}
               onChangeStatus={handleChangeStatus}
+              onSwapWord={handleSwapDailyWord}
               onStartBonusRound={handleStartBonusRound}
             />
 

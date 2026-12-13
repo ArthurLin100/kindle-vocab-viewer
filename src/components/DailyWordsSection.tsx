@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  RefreshCw,
   RotateCw,
   Sparkles,
 } from 'lucide-react';
@@ -45,6 +46,7 @@ interface DailyWordsSectionProps {
   hasMoreLearningWords: boolean;
   onToggleFlip: (id: string) => void;
   onChangeStatus: (id: string, status: WordStatus) => void;
+  onSwapWord: (id: string) => void;
   onStartBonusRound: () => void;
 }
 
@@ -57,6 +59,7 @@ export function DailyWordsSection({
   hasMoreLearningWords,
   onToggleFlip,
   onChangeStatus,
+  onSwapWord,
   onStartBonusRound,
 }: DailyWordsSectionProps) {
   const { t } = useI18n();
@@ -79,6 +82,47 @@ export function DailyWordsSection({
   const allDone = totalInRound > 0 && doneCount === totalInRound;
   const canStartBonus = bonusCount < MAX_DAILY_BONUS && hasMoreLearningWords;
   const totalMasteredInDaily = bonusCount * DAILY_BATCH_SIZE + doneCount;
+
+  const renderCardActions = (item: DisplayVocabWord, isMastered: boolean) => (
+    <div
+      className="pt-2 border-t kv-border flex items-center justify-between gap-1.5"
+      onClick={(e) => e.stopPropagation()}
+    >
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onSwapWord(item.id)}
+          disabled={!hasMoreLearningWords}
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border kv-border kv-surface text-xs kv-muted hover:opacity-80 disabled:opacity-40 transition min-h-[30px] whitespace-nowrap"
+          title={t.dailySwap}
+        >
+          <RefreshCw className="w-3 h-3 shrink-0" />
+          <span>{t.dailySwap}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => onChangeStatus(item.id, 'hidden')}
+          className="px-2 py-1 rounded-lg border kv-border kv-surface text-xs kv-muted hover:opacity-80 transition min-h-[30px] whitespace-nowrap"
+        >
+          {t.statusHideAction}
+        </button>
+      </div>
+
+      <button
+        type="button"
+        onClick={() =>
+          onChangeStatus(item.id, isMastered ? 'learning' : 'mastered')
+        }
+        className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition min-h-[30px] whitespace-nowrap ${
+          isMastered
+            ? 'kv-pill-mastered'
+            : 'kv-pill-learning hover:opacity-85'
+        }`}
+      >
+        {isMastered ? t.dailyMasteredDone : t.dailyMarkMastered}
+      </button>
+    </div>
+  );
 
   return (
     <section className="kv-surface border rounded-xl p-3.5 sm:p-4 space-y-3">
@@ -179,9 +223,6 @@ export function DailyWordsSection({
                   const ageLabel =
                     daysAgo > 0 ? t.dailyDaysAgo(daysAgo) : t.dailyTodayTag;
 
-                  const toggleMastered = () =>
-                    onChangeStatus(item.id, isMastered ? 'learning' : 'mastered');
-
                   return (
                     <div
                       key={item.id}
@@ -198,7 +239,7 @@ export function DailyWordsSection({
                           }
                         }}
                         aria-label={t.cardAriaLabel(item.word)}
-                        className={`flip-card cursor-pointer select-none touch-manipulation min-h-[192px] focus:outline-none ${
+                        className={`flip-card cursor-pointer select-none touch-manipulation min-h-[196px] focus:outline-none ${
                           isFlipped ? 'is-flipped' : ''
                         }`}
                       >
@@ -223,11 +264,12 @@ export function DailyWordsSection({
                                   </span>
                                 )}
                               </div>
-                              <span className="text-xs kv-muted shrink-0 tabular-nums">
+                              <span className="text-xs kv-muted inline-flex items-center gap-1 shrink-0 tabular-nums">
                                 <span className="md:hidden">
-                                  {idx + 1}/{totalInRound} ·{' '}
+                                  {idx + 1}/{totalInRound} ·
                                 </span>
-                                {ageLabel}
+                                <span>{ageLabel}</span>
+                                <RotateCw className="w-3 h-3 opacity-70" />
                               </span>
                             </div>
 
@@ -247,26 +289,7 @@ export function DailyWordsSection({
                             </p>
                           </div>
 
-                          <div
-                            className="pt-2 border-t kv-border flex items-center justify-between gap-2"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <span className="text-xs kv-muted inline-flex items-center gap-1">
-                              <span>{t.flipCue}</span>
-                              <RotateCw className="w-3 h-3" />
-                            </span>
-                            <button
-                              type="button"
-                              onClick={toggleMastered}
-                              className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition min-h-[30px] whitespace-nowrap ${
-                                isMastered
-                                  ? 'kv-pill-mastered'
-                                  : 'kv-pill-learning hover:opacity-85'
-                              }`}
-                            >
-                              {isMastered ? t.dailyMasteredDone : t.dailyMarkMastered}
-                            </button>
-                          </div>
+                          {renderCardActions(item, isMastered)}
                         </div>
 
                         {/* BACK */}
@@ -315,22 +338,7 @@ export function DailyWordsSection({
                             </div>
                           </div>
 
-                          <div
-                            className="pt-2 border-t kv-border flex justify-end"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <button
-                              type="button"
-                              onClick={toggleMastered}
-                              className={`px-2.5 py-1 rounded-lg border text-xs font-semibold transition min-h-[30px] whitespace-nowrap ${
-                                isMastered
-                                  ? 'kv-pill-mastered'
-                                  : 'kv-pill-learning hover:opacity-85'
-                              }`}
-                            >
-                              {isMastered ? t.dailyMasteredDone : t.dailyMarkMastered}
-                            </button>
-                          </div>
+                          {renderCardActions(item, isMastered)}
                         </div>
                       </article>
                     </div>

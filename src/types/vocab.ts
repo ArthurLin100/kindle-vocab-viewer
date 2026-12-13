@@ -66,6 +66,8 @@ export interface DailyWordsState {
   wordIds: string[];
   /** Number of bonus "5 more" rounds started today (max 2) */
   bonusCount: number;
+  /** Word IDs manually swapped out today so they aren't immediately picked again */
+  skippedIds?: string[];
 }
 
 export interface DisplayVocabWord extends RawVocabWord {
