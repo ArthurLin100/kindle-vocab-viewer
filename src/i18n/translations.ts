@@ -45,8 +45,24 @@ export interface TranslationStrings {
   filtersTitle: string;
   close: string;
 
-  // Stats
+  // Stats & Progress Charts
   totalWords: string;
+  todayDelta: (count: number) => string;
+  expandCharts: string;
+  collapseCharts: string;
+  masteryRatioTitle: string;
+  masteryRateLabel: string;
+  trendTitle: string;
+  trendRangeDelta: (daysLabel: string, delta: number) => string;
+  trendFirstDayHint: string;
+  trendSinglePointLabel: (count: number) => string;
+  range7d: string;
+  range30d: string;
+  rangeAll: string;
+  range7dDesc: string;
+  range30dDesc: string;
+  rangeAllDesc: string;
+  allScopeLabel: string;
 
   // Toolbar
   searchPlaceholder: string;
@@ -189,6 +205,23 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     close: 'Close',
 
     totalWords: 'Total Words',
+    todayDelta: (count) => `Today +${count}`,
+    expandCharts: 'Show charts',
+    collapseCharts: 'Hide charts',
+    masteryRatioTitle: 'Mastery Ratio',
+    masteryRateLabel: 'Mastered',
+    trendTitle: 'Mastered Progress',
+    trendRangeDelta: (daysLabel, delta) =>
+      delta > 0 ? `${daysLabel}: +${delta} mastered` : `${daysLabel} trend`,
+    trendFirstDayHint: 'Daily progress is recorded automatically as you study',
+    trendSinglePointLabel: (count) => `Today: ${count}`,
+    range7d: '7D',
+    range30d: '30D',
+    rangeAll: 'All',
+    range7dDesc: 'Last 7 days',
+    range30dDesc: 'Last 30 days',
+    rangeAllDesc: 'All time',
+    allScopeLabel: 'All words',
 
     searchPlaceholder: 'Search words, stems, sentences, or books...',
     clearSearch: 'Clear search',
@@ -347,6 +380,23 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     close: '關閉',
 
     totalWords: '總單字數',
+    todayDelta: (count) => `今日 +${count}`,
+    expandCharts: '展開進度圖表',
+    collapseCharts: '收起進度圖表',
+    masteryRatioTitle: '掌握比例',
+    masteryRateLabel: '掌握率',
+    trendTitle: '已掌握累計趨勢',
+    trendRangeDelta: (daysLabel, delta) =>
+      delta > 0 ? `${daysLabel}共增加 +${delta} 字` : `${daysLabel}趨勢紀錄`,
+    trendFirstDayHint: '每日進度會隨學習自動累積記錄',
+    trendSinglePointLabel: (count) => `今日：${count}`,
+    range7d: '7天',
+    range30d: '30天',
+    rangeAll: '全部',
+    range7dDesc: '近 7 天',
+    range30dDesc: '近 30 天',
+    rangeAllDesc: '累計至今',
+    allScopeLabel: '全部單字',
 
     searchPlaceholder: '搜尋單字、原型、例句或書名...',
     clearSearch: '清除搜尋',
@@ -500,6 +550,23 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     close: '閉じる',
 
     totalWords: '総単語数',
+    todayDelta: (count) => `今日 +${count}`,
+    expandCharts: 'グラフを表示',
+    collapseCharts: 'グラフを閉じる',
+    masteryRatioTitle: '習得割合',
+    masteryRateLabel: '習得率',
+    trendTitle: '習得済みの推移',
+    trendRangeDelta: (daysLabel, delta) =>
+      delta > 0 ? `${daysLabel}で +${delta} 語増加` : `${daysLabel}の推移`,
+    trendFirstDayHint: '学習に合わせて毎日の進捗が自動で記録されます',
+    trendSinglePointLabel: (count) => `今日：${count}`,
+    range7d: '7日',
+    range30d: '30日',
+    rangeAll: '全期間',
+    range7dDesc: '過去 7 日間',
+    range30dDesc: '過去 30 日間',
+    rangeAllDesc: '全期間',
+    allScopeLabel: 'すべての単語',
 
     searchPlaceholder: '単語・原形・例文・書名で検索...',
     clearSearch: '検索をクリア',

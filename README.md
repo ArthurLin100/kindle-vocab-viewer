@@ -26,7 +26,7 @@ While Vocabulary Builder is handy on the Kindle itself, it is difficult reviewin
 - **Flip Cards & Table Views**:
   - **Cards View**: Front shows the word and its latest highlighted context sentence; click to flip for a Google Search link, word stem, book source, and lookup history.
   - **Table View**: Compact overview for quick scanning, searching, and status management.
-- **Persistent Status Management**: Organize words as **Learning**, **Mastered**, or **Hidden**. Initial statuses come from `vocab.db`, while any manual change takes permanent precedence across future `vocab.db` updates (with a one-click reset to default).
+- **Persistent Status Management & Progress Tracking**: Organize words as **Learning**, **Mastered**, or **Hidden**. Initial statuses come from `vocab.db`, while manual changes persist across future updates (with a one-click reset). Built-in collapsible charts visualize your mastery ratio (linked to book/language filters) and daily cumulative mastery trend.
 - **Anki Export (`.apkg` & `.tsv`)**: Export all currently filtered words as a single file (Basic card type with the latest context sentence). `.apkg` exports use deterministic GUIDs so re-importing never creates duplicate cards or resets your Anki review progress.
 - **Responsive, Multilingual & Themeable**: Mobile-friendly navigation, touch-friendly flip cards, switchable UI language (**Traditional Chinese / English / Japanese**), and Light / Dark mode toggle.
 

@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import type {
   BookInfo,
   DisplayVocabWord,
+  ProgressHistory,
   SortOption,
   StatusFilter,
   StatusOverrides,
@@ -14,9 +15,11 @@ import { SAMPLE_DATASET } from './data/sampleVocab';
 import { parseKindleVocabDb } from './lib/sqlite';
 import {
   clearSavedDataset,
+  loadProgressHistory,
   loadSavedDataset,
   loadStatusOverrides,
   saveDataset,
+  saveProgressHistory,
   saveStatusOverrides,
 } from './lib/storage';
 import { formatLanguageLabel } from './lib/highlight';
@@ -24,7 +27,7 @@ import { useI18n } from './i18n/LocaleContext';
 import { Header } from './components/Header';
 import { Sidebar, type StatusCounts } from './components/Sidebar';
 import { MobileStatusTabs } from './components/MobileStatusTabs';
-import { StatsStrip } from './components/StatsStrip';
+import { ProgressDashboard } from './components/ProgressDashboard';
 import { Toolbar } from './components/Toolbar';
 import { WordFlipCard } from './components/WordFlipCard';
 import { WordTable } from './components/WordTable';
@@ -36,6 +39,32 @@ import { AboutModal } from './components/AboutModal';
 
 const PAGE_SIZE = 48;
 const THEME_STORAGE_KEY = 'kindle-vocab-theme';
+
+function getLocalDateKey(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function buildSampleProgressHistory(currentMastered: number, total: number): ProgressHistory {
+  const history: ProgressHistory = {};
+  const offsets = [6, 5, 4, 3, 2, 1, 0];
+  const baseSteps = [0, 0, 1, 1, 1, 2, currentMastered];
+  const now = new Date();
+  offsets.forEach((daysAgo, idx) => {
+    const dt = new Date(now);
+    dt.setDate(now.getDate() - daysAgo);
+    const key = getLocalDateKey(dt);
+    const val = idx === offsets.length - 1 ? currentMastered : Math.min(baseSteps[idx], currentMastered);
+    history[key] = {
+      mastered: val,
+      total,
+      ...(daysAgo === 0 ? { baselineMastered: Math.min(2, currentMastered) } : {}),
+    };
+  });
+  return history;
+}
 
 function getInitialDarkMode(): boolean {
   try {
@@ -56,6 +85,7 @@ export function App() {
   const [dataset, setDataset] = useState<VocabDataset | null>(null);
   const [overrides, setOverrides] = useState<StatusOverrides>({});
   const [sampleOverrides, setSampleOverrides] = useState<StatusOverrides>({});
+  const [progressHistory, setProgressHistory] = useState<ProgressHistory>({});
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('learning');
   const [langFilter, setLangFilter] = useState<string>('all');
@@ -88,13 +118,15 @@ export function App() {
     let cancelled = false;
     async function restore() {
       try {
-        const [savedDb, savedOverrides] = await Promise.all([
+        const [savedDb, savedOverrides, savedProgress] = await Promise.all([
           loadSavedDataset(),
           loadStatusOverrides(),
+          loadProgressHistory(),
         ]);
         if (cancelled) return;
         if (savedDb) setDataset(savedDb);
         setOverrides(savedOverrides);
+        setProgressHistory(savedProgress);
       } finally {
         if (!cancelled) setInitializing(false);
       }
@@ -146,6 +178,71 @@ export function App() {
     }
     return c;
   }, [displayWords]);
+
+  // Automatically record/update today's mastery snapshot in IndexedDB for real datasets
+  useEffect(() => {
+    if (initializing || !dataset || dataset.isSample) return;
+    const todayKey = getLocalDateKey();
+    setProgressHistory((prev) => {
+      const existing = prev[todayKey];
+      if (
+        existing &&
+        existing.mastered === statusCounts.mastered &&
+        existing.total === statusCounts.all
+      ) {
+        return prev;
+      }
+      const next: ProgressHistory = {
+        ...prev,
+        [todayKey]: {
+          mastered: statusCounts.mastered,
+          total: statusCounts.all,
+          baselineMastered: existing?.baselineMastered ?? statusCounts.mastered,
+        },
+      };
+      void saveProgressHistory(next);
+      return next;
+    });
+  }, [initializing, dataset, statusCounts.mastered, statusCounts.all]);
+
+  const activeProgressHistory: ProgressHistory = useMemo(() => {
+    if (dataset?.isSample) {
+      return buildSampleProgressHistory(statusCounts.mastered, statusCounts.all);
+    }
+    return progressHistory;
+  }, [dataset?.isSample, progressHistory, statusCounts.mastered, statusCounts.all]);
+
+  const todayDelta: number = useMemo(() => {
+    const todayKey = getLocalDateKey();
+    const earlierKeys = Object.keys(activeProgressHistory)
+      .filter((k) => k < todayKey)
+      .sort();
+    if (earlierKeys.length > 0) {
+      const prevEntry = activeProgressHistory[earlierKeys[earlierKeys.length - 1]];
+      return Math.max(0, statusCounts.mastered - prevEntry.mastered);
+    }
+    const todayEntry = activeProgressHistory[todayKey];
+    if (todayEntry?.baselineMastered !== undefined) {
+      return Math.max(0, statusCounts.mastered - todayEntry.baselineMastered);
+    }
+    return 0;
+  }, [activeProgressHistory, statusCounts.mastered]);
+
+  // Scoped mastery counts for Donut chart (reacts to Book & Language filters)
+  const scopedCounts = useMemo(() => {
+    let learning = 0;
+    let mastered = 0;
+    for (const w of displayWords) {
+      if (w.effectiveStatus === 'hidden') continue;
+      if (langFilter !== 'all' && w.lang !== langFilter) continue;
+      if (bookFilter !== 'all' && !w.lookups.some((l) => l.bookKey === bookFilter)) {
+        continue;
+      }
+      if (w.effectiveStatus === 'mastered') mastered++;
+      else learning++;
+    }
+    return { learning, mastered, total: learning + mastered };
+  }, [displayWords, langFilter, bookFilter]);
 
   const languages: string[] = useMemo(() => {
     const set = new Set<string>();
@@ -344,6 +441,15 @@ export function App() {
   const activeBookTitle =
     bookFilter !== 'all' ? dataset?.books[bookFilter]?.title : undefined;
 
+  const donutScopeLabel = useMemo(() => {
+    const parts: string[] = [];
+    if (activeBookTitle) parts.push(activeBookTitle);
+    if (langFilter !== 'all') {
+      parts.push(formatLanguageLabel(langFilter, t.langNames, t.unknownLang));
+    }
+    return parts.length > 0 ? parts.join(' · ') : undefined;
+  }, [activeBookTitle, langFilter, t.langNames, t.unknownLang]);
+
   const displayFileName = dataset?.isSample
     ? t.sampleFileName
     : dataset?.fileName;
@@ -413,8 +519,14 @@ export function App() {
               onSelectStatus={setStatusFilter}
             />
 
-            {/* 3-Column Stats */}
-            <StatsStrip counts={statusCounts} />
+            {/* Progress Summary + Collapsible Donut & Trend Charts */}
+            <ProgressDashboard
+              overallCounts={statusCounts}
+              scopedCounts={scopedCounts}
+              scopeLabel={donutScopeLabel}
+              progressHistory={activeProgressHistory}
+              todayDelta={todayDelta}
+            />
 
             {/* Search, Sort & View Mode */}
             <Toolbar

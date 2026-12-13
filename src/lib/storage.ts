@@ -1,4 +1,4 @@
-import type { StatusOverrides, VocabDataset } from '../types/vocab';
+import type { ProgressHistory, StatusOverrides, VocabDataset } from '../types/vocab';
 
 const DB_NAME = 'kindle-vocab-viewer-db';
 const DB_VERSION = 1;
@@ -6,6 +6,7 @@ const STORE_NAME = 'kv';
 const DATASET_KEY = 'dataset';
 const OVERRIDES_KEY = 'status_overrides';
 const LAST_FILE_HANDLE_KEY = 'last_file_handle';
+const PROGRESS_HISTORY_KEY = 'progress_history';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -105,5 +106,21 @@ export async function saveLastFileHandle(handle: FileSystemFileHandle): Promise<
     await idbSet(LAST_FILE_HANDLE_KEY, handle);
   } catch {
     // Ignore browsers that cannot clone FileSystemFileHandle into IndexedDB
+  }
+}
+
+export async function loadProgressHistory(): Promise<ProgressHistory> {
+  try {
+    return (await idbGet<ProgressHistory>(PROGRESS_HISTORY_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveProgressHistory(history: ProgressHistory): Promise<void> {
+  try {
+    await idbSet(PROGRESS_HISTORY_KEY, history);
+  } catch {
+    // ignore storage errors
   }
 }

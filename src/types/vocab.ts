@@ -41,6 +41,16 @@ export interface VocabDataset {
 
 export type StatusOverrides = Record<string, WordStatus>;
 
+export interface ProgressDayEntry {
+  mastered: number;
+  total: number;
+  /** Recorded when today's snapshot is first initialized, used for Day-1 delta */
+  baselineMastered?: number;
+}
+
+/** Map of local date string (YYYY-MM-DD) -> daily mastery snapshot */
+export type ProgressHistory = Record<string, ProgressDayEntry>;
+
 export interface DisplayVocabWord extends RawVocabWord {
   /** Final resolved status: user override if present, otherwise vocab.db originalStatus */
   effectiveStatus: WordStatus;

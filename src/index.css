@@ -27,6 +27,9 @@
   --kv-hidden-bg: #e7e5e4;
   --kv-hidden-text: #57534e;
   --kv-hidden-border: #d6d3d1;
+  --kv-chart-emerald: #10b981;
+  --kv-chart-amber: #f59e0b;
+  --kv-chart-grid: #ece9e1;
   --kv-shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
 }
 
@@ -55,6 +58,9 @@
   --kv-hidden-bg: rgba(148, 163, 184, 0.14);
   --kv-hidden-text: #cbd5e1;
   --kv-hidden-border: rgba(148, 163, 184, 0.28);
+  --kv-chart-emerald: #34d399;
+  --kv-chart-amber: #fbbf24;
+  --kv-chart-grid: #242a36;
   --kv-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 
