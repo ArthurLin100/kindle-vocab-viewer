@@ -26,9 +26,30 @@ export function Header({
   return (
     <header className="kv-surface border-b sticky top-0 z-20 px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
       <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center kv-btn-primary shrink-0 font-bold text-sm">
-          K
-        </div>
+        <svg
+          width="32"
+          height="32"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-8 h-8 shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" rx="14" fill="#2563EB" />
+          <rect
+            x="19"
+            y="12"
+            width="32"
+            height="36"
+            rx="6"
+            fill="#93C5FD"
+            transform="rotate(8 35 30)"
+          />
+          <rect x="12" y="16" width="34" height="36" rx="6" fill="#FFFFFF" />
+          <rect x="18" y="24" width="18" height="5" rx="2.5" fill="#1E293B" />
+          <rect x="18" y="33" width="22" height="4.5" rx="2.2" fill="#FACC15" />
+          <rect x="18" y="41" width="14" height="3.5" rx="1.7" fill="#CBD5E1" />
+        </svg>
         <div className="min-w-0">
           <div className="font-semibold text-sm sm:text-base leading-tight truncate">
             {t.appName}
