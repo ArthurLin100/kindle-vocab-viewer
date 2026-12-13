@@ -22,14 +22,13 @@ While Vocabulary Builder is handy on the Kindle itself, it is difficult reviewin
 
 ## Features
 
-- **100% Client-Side SQLite Parsing**: Drag and drop or select your backed-up `vocab.db` directly in your browser to read `WORDS`, `LOOKUPS`, and `BOOK_INFO` (automatically merging duplicate Kindle store book entries that share the same ASIN).
-- **Flip Cards & Table Views**:
-  - **Cards View**: Front shows the word and its latest highlighted context sentence; click to flip for a Google Search link, word stem, book source, and lookup history.
-  - **Table View**: Compact overview for quick scanning, searching, and status management.
-- **Today's Words Daily Review**: Collapsible daily batch of 5 learning cards prioritizing words last flipped or added around 7+ days ago, with a celebration state when all 5 are mastered and up to 2 optional bonus rounds per day.
-- **Persistent Status Management & Progress Tracking**: Organize words as **Learning**, **Mastered**, or **Hidden**. Initial statuses come from `vocab.db`, while manual changes persist across future updates (with a one-click reset). Built-in collapsible charts visualize your mastery ratio (linked to book/language filters) and daily cumulative mastery trend.
-- **Anki Export (`.apkg` & `.tsv`)**: Export all currently filtered words as a single file (Basic card type with the latest context sentence). `.apkg` exports use deterministic GUIDs so re-importing never creates duplicate cards or resets your Anki review progress.
-- **Responsive, Multilingual & Themeable**: Mobile-friendly navigation, touch-friendly flip cards, switchable UI language (**Traditional Chinese / English / Japanese**), and Light / Dark mode toggle.
+- **100% Client-Side SQLite Parsing**: Parse `vocab.db` locally in your browser via WebAssembly (`sql.js`), auto-merge duplicate Kindle store books by ASIN, and remember your last-used folder in supported desktop browsers.
+- **Today's Words**: Collapsible daily batch of 5 learning cards prioritizing words closest to 7+ days since last flipped or added, with **Mastered**, **Hide**, and **Swap** actions, completion encouragement, and up to 2 optional bonus rounds per day.
+- **Progress Visualization**: Collapsible mastery donut chart (synced with book/language filters), daily cumulative mastery trend chart (7D / 30D / All), and live daily `+N` badge.
+- **Flip Cards, Table View & Flexible Sorting**: Review with 3D flip cards (front: word + highlighted context; back: stem, book source, lookup history, Google Search) or a compact table; sort by newest, oldest, **recently flipped**, most lookups, or A–Z.
+- **Persistent Status Management**: Organize words as **Learning**, **Mastered**, or **Hidden**; manual changes persist in `IndexedDB` across future `vocab.db` updates with one-click reset.
+- **Anki Export (`.apkg` & `.tsv`)**: Export filtered words as a single file (Basic card type, latest context sentence) with deterministic GUIDs so re-importing never creates duplicates or resets Anki progress.
+- **Responsive, Multilingual & Themeable**: Mobile-friendly UI (including a swipeable Today's Words carousel), Light / Dark mode, and **Traditional Chinese / English / Japanese** interface.
 
 ## Local Development
 
