@@ -59,6 +59,15 @@ export type ProgressHistory = Record<string, ProgressDayEntry>;
 /** Map of word id -> last manually flipped timestamp (ms) */
 export type FlipHistory = Record<string, number>;
 
+export interface DailyWordsState {
+  /** Local calendar date YYYY-MM-DD */
+  date: string;
+  /** Fixed word IDs selected for the current round (up to 5) */
+  wordIds: string[];
+  /** Number of bonus "5 more" rounds started today (max 2) */
+  bonusCount: number;
+}
+
 export interface DisplayVocabWord extends RawVocabWord {
   /** Final resolved status: user override if present, otherwise vocab.db originalStatus */
   effectiveStatus: WordStatus;

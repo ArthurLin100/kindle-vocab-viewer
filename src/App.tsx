@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, X } from 'lucide-react';
 import type {
   BookInfo,
+  DailyWordsState,
   DisplayVocabWord,
   FlipHistory,
   ProgressHistory,
@@ -16,21 +17,29 @@ import { SAMPLE_DATASET } from './data/sampleVocab';
 import { parseKindleVocabDb } from './lib/sqlite';
 import {
   clearSavedDataset,
+  loadDailyWords,
   loadFlipHistory,
   loadProgressHistory,
   loadSavedDataset,
   loadStatusOverrides,
+  saveDailyWords,
   saveDataset,
   saveFlipHistory,
   saveProgressHistory,
   saveStatusOverrides,
 } from './lib/storage';
+import {
+  DAILY_BATCH_SIZE,
+  MAX_DAILY_BONUS,
+  pickDailyWordIds,
+} from './lib/dailyWords';
 import { formatLanguageLabel } from './lib/highlight';
 import { useI18n } from './i18n/LocaleContext';
 import { Header } from './components/Header';
 import { Sidebar, type StatusCounts } from './components/Sidebar';
 import { MobileStatusTabs } from './components/MobileStatusTabs';
 import { ProgressDashboard } from './components/ProgressDashboard';
+import { DailyWordsSection } from './components/DailyWordsSection';
 import { Toolbar } from './components/Toolbar';
 import { WordFlipCard } from './components/WordFlipCard';
 import { WordTable } from './components/WordTable';
@@ -93,6 +102,8 @@ export function App() {
   const [sampleFlipHistory, setSampleFlipHistory] = useState<FlipHistory>({});
   const [frozenFlipSnapshot, setFrozenFlipSnapshot] = useState<FlipHistory>({});
   const [hasPendingFlipReorder, setHasPendingFlipReorder] = useState(false);
+  const [dailyWordsState, setDailyWordsState] = useState<DailyWordsState | null>(null);
+  const [sampleDailyWordsState, setSampleDailyWordsState] = useState<DailyWordsState | null>(null);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('learning');
   const [langFilter, setLangFilter] = useState<string>('all');
@@ -125,18 +136,21 @@ export function App() {
     let cancelled = false;
     async function restore() {
       try {
-        const [savedDb, savedOverrides, savedProgress, savedFlips] = await Promise.all([
-          loadSavedDataset(),
-          loadStatusOverrides(),
-          loadProgressHistory(),
-          loadFlipHistory(),
-        ]);
+        const [savedDb, savedOverrides, savedProgress, savedFlips, savedDaily] =
+          await Promise.all([
+            loadSavedDataset(),
+            loadStatusOverrides(),
+            loadProgressHistory(),
+            loadFlipHistory(),
+            loadDailyWords(),
+          ]);
         if (cancelled) return;
         if (savedDb) setDataset(savedDb);
         setOverrides(savedOverrides);
         setProgressHistory(savedProgress);
         setFlipHistory(savedFlips);
         setFrozenFlipSnapshot(savedFlips);
+        setDailyWordsState(savedDaily);
       } finally {
         if (!cancelled) setInitializing(false);
       }
@@ -163,6 +177,7 @@ export function App() {
 
   const activeOverrides = dataset?.isSample ? sampleOverrides : overrides;
   const activeFlipHistory = dataset?.isSample ? sampleFlipHistory : flipHistory;
+  const activeDailyState = dataset?.isSample ? sampleDailyWordsState : dailyWordsState;
 
   // Refresh the frozen flip-order snapshot whenever filters or dataset change
   useEffect(() => {
@@ -190,6 +205,118 @@ export function App() {
       };
     });
   }, [dataset, activeOverrides]);
+
+  // Ensure Today's Words state is initialized for today and automatically replaces any hidden/removed words
+  useEffect(() => {
+    if (initializing || !dataset) return;
+    const todayKey = getLocalDateKey();
+    const wordMap = new Map(displayWords.map((w) => [w.id, w]));
+
+    const reconcile = (prev: DailyWordsState | null): DailyWordsState | null => {
+      if (prev && prev.date === todayKey) {
+        const validIds = prev.wordIds.filter((id) => {
+          const w = wordMap.get(id);
+          return w && w.effectiveStatus !== 'hidden';
+        });
+
+        const needMore = DAILY_BATCH_SIZE - validIds.length;
+        let nextIds = validIds;
+        if (needMore > 0) {
+          const fill = pickDailyWordIds(
+            displayWords,
+            activeFlipHistory,
+            new Set(validIds),
+            Date.now(),
+            needMore
+          );
+          nextIds = [...validIds, ...fill];
+        }
+
+        const unchanged =
+          nextIds.length === prev.wordIds.length &&
+          nextIds.every((id, i) => id === prev.wordIds[i]);
+        if (unchanged) return prev;
+
+        return { ...prev, wordIds: nextIds };
+      }
+
+      const freshIds = pickDailyWordIds(
+        displayWords,
+        activeFlipHistory,
+        new Set(),
+        Date.now(),
+        DAILY_BATCH_SIZE
+      );
+      return { date: todayKey, wordIds: freshIds, bonusCount: 0 };
+    };
+
+    if (dataset.isSample) {
+      setSampleDailyWordsState((prev) => reconcile(prev));
+    } else {
+      setDailyWordsState((prev) => {
+        const next = reconcile(prev);
+        if (next && next !== prev) {
+          void saveDailyWords(next);
+        }
+        return next;
+      });
+    }
+    // Intentionally omit activeFlipHistory so flipping cards doesn't reshuffle today's batch
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initializing, dataset, displayWords]);
+
+  const dailyWords: DisplayVocabWord[] = useMemo(() => {
+    if (!activeDailyState) return [];
+    const wordMap = new Map(displayWords.map((w) => [w.id, w]));
+    return activeDailyState.wordIds
+      .map((id) => wordMap.get(id))
+      .filter((w): w is DisplayVocabWord => Boolean(w && w.effectiveStatus !== 'hidden'));
+  }, [activeDailyState, displayWords]);
+
+  const hasMoreLearningWordsForDaily = useMemo(() => {
+    const currentSet = new Set(activeDailyState?.wordIds ?? []);
+    return displayWords.some(
+      (w) => w.effectiveStatus === 'learning' && !currentSet.has(w.id)
+    );
+  }, [displayWords, activeDailyState]);
+
+  const handleStartBonusRound = useCallback(() => {
+    if (!dataset) return;
+    const todayKey = getLocalDateKey();
+    const current = dataset.isSample ? sampleDailyWordsState : dailyWordsState;
+    const currentBonus = current?.date === todayKey ? current.bonusCount : 0;
+    if (currentBonus >= MAX_DAILY_BONUS) return;
+
+    const excludeIds = new Set(current?.wordIds ?? []);
+    const nextIds = pickDailyWordIds(
+      displayWords,
+      activeFlipHistory,
+      excludeIds,
+      Date.now(),
+      DAILY_BATCH_SIZE
+    );
+    if (nextIds.length === 0) return;
+
+    const nextState: DailyWordsState = {
+      date: todayKey,
+      wordIds: nextIds,
+      bonusCount: currentBonus + 1,
+    };
+
+    // Start newly drawn cards face-up
+    setFlippedIds((prev) => {
+      const copy = new Set(prev);
+      nextIds.forEach((id) => copy.delete(id));
+      return copy;
+    });
+
+    if (dataset.isSample) {
+      setSampleDailyWordsState(nextState);
+    } else {
+      setDailyWordsState(nextState);
+      void saveDailyWords(nextState);
+    }
+  }, [dataset, sampleDailyWordsState, dailyWordsState, displayWords, activeFlipHistory]);
 
   const statusCounts: StatusCounts = useMemo(() => {
     const c: StatusCounts = { learning: 0, mastered: 0, hidden: 0, all: 0 };
@@ -388,6 +515,7 @@ export function App() {
     setParseError(null);
     setSampleOverrides({});
     setSampleFlipHistory({});
+    setSampleDailyWordsState(null);
     setDataset({ ...SAMPLE_DATASET, loadedAt: Date.now() });
     setStatusFilter('learning');
     setLangFilter('all');
@@ -597,6 +725,19 @@ export function App() {
               scopeLabel={donutScopeLabel}
               progressHistory={activeProgressHistory}
               todayDelta={todayDelta}
+            />
+
+            {/* Collapsible Today's Words (5 learning cards, closest to 7 days ago first) */}
+            <DailyWordsSection
+              words={dailyWords}
+              books={dataset.books}
+              flipHistory={activeFlipHistory}
+              flippedIds={flippedIds}
+              bonusCount={activeDailyState?.bonusCount ?? 0}
+              hasMoreLearningWords={hasMoreLearningWordsForDaily}
+              onToggleFlip={handleToggleFlip}
+              onChangeStatus={handleChangeStatus}
+              onStartBonusRound={handleStartBonusRound}
             />
 
             {/* Search, Sort & View Mode */}

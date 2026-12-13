@@ -1,4 +1,5 @@
 import type {
+  DailyWordsState,
   FlipHistory,
   ProgressHistory,
   StatusOverrides,
@@ -13,6 +14,7 @@ const OVERRIDES_KEY = 'status_overrides';
 const LAST_FILE_HANDLE_KEY = 'last_file_handle';
 const PROGRESS_HISTORY_KEY = 'progress_history';
 const FLIP_HISTORY_KEY = 'flip_history';
+const DAILY_WORDS_KEY = 'daily_words';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -142,6 +144,22 @@ export async function loadFlipHistory(): Promise<FlipHistory> {
 export async function saveFlipHistory(history: FlipHistory): Promise<void> {
   try {
     await idbSet(FLIP_HISTORY_KEY, history);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function loadDailyWords(): Promise<DailyWordsState | null> {
+  try {
+    return await idbGet<DailyWordsState>(DAILY_WORDS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveDailyWords(state: DailyWordsState): Promise<void> {
+  try {
+    await idbSet(DAILY_WORDS_KEY, state);
   } catch {
     // ignore storage errors
   }

@@ -64,6 +64,25 @@ export interface TranslationStrings {
   rangeAllDesc: string;
   allScopeLabel: string;
 
+  // Today's Words
+  dailyTitle: string;
+  dailySubtitleDefault: string;
+  dailySubtitleBonus: (round: number, max: number) => string;
+  dailyCollapse: string;
+  dailyExpand: string;
+  dailyMarkMastered: string;
+  dailyMasteredDone: string;
+  dailySwipeHint: string;
+  dailyDaysAgo: (days: number) => string;
+  dailyTodayTag: string;
+  dailyAllWordsMasteredTitle: string;
+  dailyAllWordsMasteredSub: string;
+  dailyRoundDoneTitle: (count: number) => string;
+  dailyRoundDoneSub: (totalToday: number) => string;
+  dailyFinalDoneTitle: (totalToday: number) => string;
+  dailyFinalDoneSub: string;
+  dailyFiveMoreBtn: (remaining: number) => string;
+
   // Toolbar
   searchPlaceholder: string;
   clearSearch: string;
@@ -224,6 +243,27 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     range30dDesc: 'Last 30 days',
     rangeAllDesc: 'All time',
     allScopeLabel: 'All words',
+
+    dailyTitle: "Today's Words",
+    dailySubtitleDefault: 'Prioritizing words from ~7+ days ago',
+    dailySubtitleBonus: (round, max) => `Bonus round ${round} / ${max}`,
+    dailyCollapse: 'Collapse',
+    dailyExpand: 'Expand',
+    dailyMarkMastered: 'Mark Mastered',
+    dailyMasteredDone: '✓ Mastered',
+    dailySwipeHint: 'Swipe left or right to review today’s cards',
+    dailyDaysAgo: (days) => `${days}d ago`,
+    dailyTodayTag: 'Today',
+    dailyAllWordsMasteredTitle: 'Every word is mastered!',
+    dailyAllWordsMasteredSub: 'Amazing work — you have no remaining learning words right now.',
+    dailyRoundDoneTitle: (count) => `Great job! All ${count} words mastered!`,
+    dailyRoundDoneSub: (totalToday) =>
+      `You have mastered ${totalToday} daily words so far today. Keep up the momentum!`,
+    dailyFinalDoneTitle: (totalToday) =>
+      `Fantastic! All ${totalToday} daily challenge words complete!`,
+    dailyFinalDoneSub:
+      'You completed both bonus rounds today. Give your memory time to consolidate and come back tomorrow!',
+    dailyFiveMoreBtn: (remaining) => `5 More (${remaining} left today)`,
 
     searchPlaceholder: 'Search words, stems, sentences, or books...',
     clearSearch: 'Clear search',
@@ -402,6 +442,27 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     rangeAllDesc: '累計至今',
     allScopeLabel: '全部單字',
 
+    dailyTitle: '今日單字',
+    dailySubtitleDefault: '優先挑選 7 天前單字',
+    dailySubtitleBonus: (round, max) => `今日加碼第 ${round} / ${max} 輪`,
+    dailyCollapse: '收起',
+    dailyExpand: '展開',
+    dailyMarkMastered: '標記已掌握',
+    dailyMasteredDone: '✓ 已掌握',
+    dailySwipeHint: '← 左右滑動瀏覽今日單字卡 →',
+    dailyDaysAgo: (days) => `${days} 天前`,
+    dailyTodayTag: '今天',
+    dailyAllWordsMasteredTitle: '全部單字都已掌握！',
+    dailyAllWordsMasteredSub: '太厲害了，目前已經沒有待複習的學習中單字。',
+    dailyRoundDoneTitle: (count) => `太棒了！本輪 ${count} 個今日單字已全部掌握！`,
+    dailyRoundDoneSub: (totalToday) =>
+      `今天已累積完成 ${totalToday} 個今日單字，繼續保持這份好節奏！`,
+    dailyFinalDoneTitle: (totalToday) =>
+      `太厲害了！今日 ${totalToday} 個單字挑戰全部圓滿完成！`,
+    dailyFinalDoneSub:
+      '今天已經完成 2 次額外加碼複習，讓大腦好好沉澱一下，明天再來繼續！',
+    dailyFiveMoreBtn: (remaining) => `再來 5 個（今日剩餘 ${remaining} 次）`,
+
     searchPlaceholder: '搜尋單字、原型、例句或書名...',
     clearSearch: '清除搜尋',
     filterBtn: '篩選',
@@ -573,6 +634,27 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     range30dDesc: '過去 30 日間',
     rangeAllDesc: '全期間',
     allScopeLabel: 'すべての単語',
+
+    dailyTitle: '今日の単語',
+    dailySubtitleDefault: '7日以上前の単語を優先表示',
+    dailySubtitleBonus: (round, max) => `追加チャレンジ ${round} / ${max}`,
+    dailyCollapse: '閉じる',
+    dailyExpand: '開く',
+    dailyMarkMastered: '習得済みにする',
+    dailyMasteredDone: '✓ 習得済み',
+    dailySwipeHint: '← 左右にスワイプして今日のカードを確認 →',
+    dailyDaysAgo: (days) => `${days}日前`,
+    dailyTodayTag: '今日',
+    dailyAllWordsMasteredTitle: 'すべての単語を習得しました！',
+    dailyAllWordsMasteredSub: '素晴らしいです！現在、学習中の単語はありません。',
+    dailyRoundDoneTitle: (count) => `お見事！今日の ${count} 語をすべて習得しました！`,
+    dailyRoundDoneSub: (totalToday) =>
+      `今日はこれまでに ${totalToday} 語を達成しました。この調子で続けましょう！`,
+    dailyFinalDoneTitle: (totalToday) =>
+      `素晴らしい！今日の ${totalToday} 語チャレンジを完全制覇しました！`,
+    dailyFinalDoneSub:
+      '本日の追加チャレンジ2回もすべて完了です。しっかり定着させて、また明日続けましょう！',
+    dailyFiveMoreBtn: (remaining) => `あと 5 語（本日残り ${remaining} 回）`,
 
     searchPlaceholder: '単語・原形・例文・書名で検索...',
     clearSearch: '検索をクリア',
