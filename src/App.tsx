@@ -13,7 +13,6 @@ import type {
   VocabDataset,
   WordStatus,
 } from './types/vocab';
-import { SAMPLE_DATASET } from './data/sampleVocab';
 import { parseKindleVocabDb } from './lib/sqlite';
 import {
   clearSavedDataset,
@@ -62,7 +61,7 @@ function getLocalDateKey(date = new Date()): string {
 function buildSampleProgressHistory(currentMastered: number, total: number): ProgressHistory {
   const history: ProgressHistory = {};
   const offsets = [6, 5, 4, 3, 2, 1, 0];
-  const baseSteps = [0, 0, 1, 1, 1, 2, currentMastered];
+  const baseSteps = [34, 37, 40, 43, 46, 48, currentMastered];
   const now = new Date();
   offsets.forEach((daysAgo, idx) => {
     const dt = new Date(now);
@@ -72,7 +71,7 @@ function buildSampleProgressHistory(currentMastered: number, total: number): Pro
     history[key] = {
       mastered: val,
       total,
-      ...(daysAgo === 0 ? { baselineMastered: Math.min(2, currentMastered) } : {}),
+      ...(daysAgo === 0 ? { baselineMastered: Math.min(50, currentMastered) } : {}),
     };
   });
   return history;
@@ -633,17 +632,30 @@ export function App() {
     }
   };
 
-  const handleLoadSample = () => {
+  const handleLoadSample = async () => {
+    setIsParsingFile(true);
     setParseError(null);
-    setSampleOverrides({});
-    setSampleFlipHistory({});
-    setSampleDailyWordsState(null);
-    setDataset({ ...SAMPLE_DATASET, loadedAt: Date.now() });
-    setStatusFilter('learning');
-    setLangFilter('all');
-    setBookFilter('all');
-    setFlippedIds(new Set());
-    showToast(t.toastSampleLoaded);
+    try {
+      const response = await fetch('./sample-vocab.db');
+      if (!response.ok) {
+        throw new Error('ERR_SAMPLE_FETCH');
+      }
+      const buffer = await response.arrayBuffer();
+      const parsed = await parseKindleVocabDb(buffer, 'sample-vocab.db');
+      setSampleOverrides({});
+      setSampleFlipHistory({});
+      setSampleDailyWordsState(null);
+      setDataset({ ...parsed, isSample: true });
+      setStatusFilter('learning');
+      setLangFilter('all');
+      setBookFilter('all');
+      setFlippedIds(new Set());
+      showToast(t.toastSampleLoaded);
+    } catch {
+      setParseError(t.errParseFailed);
+    } finally {
+      setIsParsingFile(false);
+    }
   };
 
   const handleClearData = async () => {

@@ -20,6 +20,10 @@ While Vocabulary Builder is handy on the Kindle itself, it is difficult reviewin
 4. Navigate to **`<Kindle Drive>/system/vocabulary/vocab.db`** and copy `vocab.db` to a folder on your computer (or phone).
 5. Open this web app and select or drag in your copied `vocab.db` file.
 
+### Sample `vocab.db`
+
+Don't have a `vocab.db` handy? Click **Try Sample Data** in the app (which loads `sample-vocab.db` directly), or download [sample-vocab.db](https://arthurlin100.github.io/kindle-vocab-viewer/sample-vocab.db) (`public/sample-vocab.db`) to test uploading a real SQLite file. It includes 200 intermediate words across English, Japanese, and Traditional Chinese from public-domain classics (*The Adventures of Tom Sawyer*, *The Adventures of Sherlock Holmes*, *坊っちゃん*, *吾輩は猫である*, and *背影*), with no personal or Amazon account metadata.
+
 ## Features
 
 - **100% Client-Side SQLite Parsing**: Parse `vocab.db` locally in your browser via WebAssembly (`sql.js`), auto-merge duplicate Kindle store books by ASIN, and remember your last-used folder in supported desktop browsers.
