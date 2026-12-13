@@ -55,6 +55,7 @@ export function Toolbar({
         >
           <option value="time-desc">{t.sortNewest}</option>
           <option value="time-asc">{t.sortOldest}</option>
+          <option value="recent-flipped">{t.sortRecentFlipped}</option>
           <option value="count-desc">{t.sortMostLookups}</option>
           <option value="alpha-asc">{t.sortAlpha}</option>
         </select>

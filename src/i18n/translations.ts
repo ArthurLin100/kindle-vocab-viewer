@@ -73,6 +73,8 @@ export interface TranslationStrings {
   sortOldest: string;
   sortMostLookups: string;
   sortAlpha: string;
+  sortRecentFlipped: string;
+  refreshFlipOrder: string;
   viewCards: string;
   viewTable: string;
 
@@ -231,6 +233,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     sortOldest: 'Oldest',
     sortMostLookups: 'Most Lookups',
     sortAlpha: 'A → Z',
+    sortRecentFlipped: 'Recently Flipped',
+    refreshFlipOrder: 'Refresh order',
     viewCards: 'Cards',
     viewTable: 'Table',
 
@@ -406,6 +410,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     sortOldest: '最舊查詢',
     sortMostLookups: '查詢次數',
     sortAlpha: '字母 A → Z',
+    sortRecentFlipped: '最近翻過',
+    refreshFlipOrder: '更新排序',
     viewCards: '翻卡',
     viewTable: '表格',
 
@@ -576,6 +582,8 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
     sortOldest: '古い順',
     sortMostLookups: '検索回数順',
     sortAlpha: 'A → Z',
+    sortRecentFlipped: '最近めくった順',
+    refreshFlipOrder: '並び順を更新',
     viewCards: 'カード',
     viewTable: '一覧表',
 

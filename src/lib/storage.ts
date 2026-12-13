@@ -1,4 +1,9 @@
-import type { ProgressHistory, StatusOverrides, VocabDataset } from '../types/vocab';
+import type {
+  FlipHistory,
+  ProgressHistory,
+  StatusOverrides,
+  VocabDataset,
+} from '../types/vocab';
 
 const DB_NAME = 'kindle-vocab-viewer-db';
 const DB_VERSION = 1;
@@ -7,6 +12,7 @@ const DATASET_KEY = 'dataset';
 const OVERRIDES_KEY = 'status_overrides';
 const LAST_FILE_HANDLE_KEY = 'last_file_handle';
 const PROGRESS_HISTORY_KEY = 'progress_history';
+const FLIP_HISTORY_KEY = 'flip_history';
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -120,6 +126,22 @@ export async function loadProgressHistory(): Promise<ProgressHistory> {
 export async function saveProgressHistory(history: ProgressHistory): Promise<void> {
   try {
     await idbSet(PROGRESS_HISTORY_KEY, history);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export async function loadFlipHistory(): Promise<FlipHistory> {
+  try {
+    return (await idbGet<FlipHistory>(FLIP_HISTORY_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+export async function saveFlipHistory(history: FlipHistory): Promise<void> {
+  try {
+    await idbSet(FLIP_HISTORY_KEY, history);
   } catch {
     // ignore storage errors
   }

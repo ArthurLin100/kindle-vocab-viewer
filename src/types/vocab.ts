@@ -1,6 +1,11 @@
 export type WordStatus = 'learning' | 'mastered' | 'hidden';
 export type StatusFilter = 'all' | WordStatus;
-export type SortOption = 'time-desc' | 'time-asc' | 'count-desc' | 'alpha-asc';
+export type SortOption =
+  | 'time-desc'
+  | 'time-asc'
+  | 'count-desc'
+  | 'alpha-asc'
+  | 'recent-flipped';
 export type ViewMode = 'card' | 'table';
 export type ExportFormat = 'apkg' | 'tsv';
 
@@ -50,6 +55,9 @@ export interface ProgressDayEntry {
 
 /** Map of local date string (YYYY-MM-DD) -> daily mastery snapshot */
 export type ProgressHistory = Record<string, ProgressDayEntry>;
+
+/** Map of word id -> last manually flipped timestamp (ms) */
+export type FlipHistory = Record<string, number>;
 
 export interface DisplayVocabWord extends RawVocabWord {
   /** Final resolved status: user override if present, otherwise vocab.db originalStatus */

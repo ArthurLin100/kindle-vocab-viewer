@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { RefreshCw, X } from 'lucide-react';
 import type {
   BookInfo,
   DisplayVocabWord,
+  FlipHistory,
   ProgressHistory,
   SortOption,
   StatusFilter,
@@ -15,10 +16,12 @@ import { SAMPLE_DATASET } from './data/sampleVocab';
 import { parseKindleVocabDb } from './lib/sqlite';
 import {
   clearSavedDataset,
+  loadFlipHistory,
   loadProgressHistory,
   loadSavedDataset,
   loadStatusOverrides,
   saveDataset,
+  saveFlipHistory,
   saveProgressHistory,
   saveStatusOverrides,
 } from './lib/storage';
@@ -86,6 +89,10 @@ export function App() {
   const [overrides, setOverrides] = useState<StatusOverrides>({});
   const [sampleOverrides, setSampleOverrides] = useState<StatusOverrides>({});
   const [progressHistory, setProgressHistory] = useState<ProgressHistory>({});
+  const [flipHistory, setFlipHistory] = useState<FlipHistory>({});
+  const [sampleFlipHistory, setSampleFlipHistory] = useState<FlipHistory>({});
+  const [frozenFlipSnapshot, setFrozenFlipSnapshot] = useState<FlipHistory>({});
+  const [hasPendingFlipReorder, setHasPendingFlipReorder] = useState(false);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('learning');
   const [langFilter, setLangFilter] = useState<string>('all');
@@ -118,15 +125,18 @@ export function App() {
     let cancelled = false;
     async function restore() {
       try {
-        const [savedDb, savedOverrides, savedProgress] = await Promise.all([
+        const [savedDb, savedOverrides, savedProgress, savedFlips] = await Promise.all([
           loadSavedDataset(),
           loadStatusOverrides(),
           loadProgressHistory(),
+          loadFlipHistory(),
         ]);
         if (cancelled) return;
         if (savedDb) setDataset(savedDb);
         setOverrides(savedOverrides);
         setProgressHistory(savedProgress);
+        setFlipHistory(savedFlips);
+        setFrozenFlipSnapshot(savedFlips);
       } finally {
         if (!cancelled) setInitializing(false);
       }
@@ -152,6 +162,17 @@ export function App() {
   }, [statusFilter, langFilter, bookFilter, search, sort, dataset]);
 
   const activeOverrides = dataset?.isSample ? sampleOverrides : overrides;
+  const activeFlipHistory = dataset?.isSample ? sampleFlipHistory : flipHistory;
+
+  // Refresh the frozen flip-order snapshot whenever filters or dataset change
+  useEffect(() => {
+    if (sort === 'recent-flipped') {
+      setFrozenFlipSnapshot(activeFlipHistory);
+      setHasPendingFlipReorder(false);
+    }
+    // Intentionally exclude activeFlipHistory so flipping a card doesn't jump mid-review
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sort, statusFilter, langFilter, bookFilter, search, dataset]);
 
   const displayWords: DisplayVocabWord[] = useMemo(() => {
     if (!dataset) return [];
@@ -309,12 +330,27 @@ export function App() {
       .sort((a, b) => {
         if (sort === 'time-desc') return b.latestTimestamp - a.latestTimestamp;
         if (sort === 'time-asc') return a.latestTimestamp - b.latestTimestamp;
+        if (sort === 'recent-flipped') {
+          const fa = frozenFlipSnapshot[a.id] ?? 0;
+          const fb = frozenFlipSnapshot[b.id] ?? 0;
+          if (fa !== fb) return fb - fa;
+          return b.latestTimestamp - a.latestTimestamp;
+        }
         if (sort === 'count-desc') {
           return b.lookupCount - a.lookupCount || b.latestTimestamp - a.latestTimestamp;
         }
         return a.word.localeCompare(b.word);
       });
-  }, [displayWords, dataset, statusFilter, langFilter, bookFilter, search, sort]);
+  }, [
+    displayWords,
+    dataset,
+    statusFilter,
+    langFilter,
+    bookFilter,
+    search,
+    sort,
+    frozenFlipSnapshot,
+  ]);
 
   const visibleWords = useMemo(
     () => filteredWords.slice(0, visibleCount),
@@ -351,6 +387,7 @@ export function App() {
   const handleLoadSample = () => {
     setParseError(null);
     setSampleOverrides({});
+    setSampleFlipHistory({});
     setDataset({ ...SAMPLE_DATASET, loadedAt: Date.now() });
     setStatusFilter('learning');
     setLangFilter('all');
@@ -411,14 +448,48 @@ export function App() {
     [dataset?.isSample, showToast, t]
   );
 
-  const handleToggleFlip = useCallback((id: string) => {
-    setFlippedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }, []);
+  const handleToggleFlip = useCallback(
+    (id: string) => {
+      setFlippedIds((prev) => {
+        const next = new Set(prev);
+        if (next.has(id)) next.delete(id);
+        else next.add(id);
+        return next;
+      });
+
+      const now = Date.now();
+      if (dataset?.isSample) {
+        setSampleFlipHistory((prev) => ({ ...prev, [id]: now }));
+      } else {
+        setFlipHistory((prev) => {
+          const updated = { ...prev, [id]: now };
+          void saveFlipHistory(updated);
+          return updated;
+        });
+      }
+
+      if (sort === 'recent-flipped') {
+        setHasPendingFlipReorder(true);
+      }
+    },
+    [dataset?.isSample, sort]
+  );
+
+  const handleSortChange = useCallback(
+    (nextSort: SortOption) => {
+      setSort(nextSort);
+      if (nextSort === 'recent-flipped') {
+        setFrozenFlipSnapshot(activeFlipHistory);
+        setHasPendingFlipReorder(false);
+      }
+    },
+    [activeFlipHistory]
+  );
+
+  const handleRefreshFlipOrder = useCallback(() => {
+    setFrozenFlipSnapshot(activeFlipHistory);
+    setHasPendingFlipReorder(false);
+  }, [activeFlipHistory]);
 
   const allVisibleFlipped =
     visibleWords.length > 0 && visibleWords.every((w) => flippedIds.has(w.id));
@@ -535,7 +606,7 @@ export function App() {
               viewMode={viewMode}
               activeDrawerFilterCount={activeDrawerFilterCount}
               onSearchChange={setSearch}
-              onSortChange={setSort}
+              onSortChange={handleSortChange}
               onViewModeChange={setViewMode}
               onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
             />
@@ -546,6 +617,16 @@ export function App() {
                 <span className="tabular-nums">
                   {t.showingWords(filteredWords.length)}
                 </span>
+                {sort === 'recent-flipped' && hasPendingFlipReorder && (
+                  <button
+                    type="button"
+                    onClick={handleRefreshFlipOrder}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full kv-nav-active text-xs hover:opacity-85 transition"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>{t.refreshFlipOrder}</span>
+                  </button>
+                )}
                 {langFilter !== 'all' && (
                   <button
                     type="button"
