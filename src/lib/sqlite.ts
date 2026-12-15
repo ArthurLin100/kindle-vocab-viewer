@@ -24,6 +24,8 @@ function asString(raw: unknown, fallback = ''): string {
   return String(raw);
 }
 
+const NON_LATIN_LANGS = new Set(['zh', 'ja', 'ko', 'ru', 'ar', 'he', 'th', 'hi', 'el']);
+
 function detectLanguageFromText(word: string, context: string): string {
   const kanaRegex = /[\u3040-\u30ff]/;
   const hangulRegex = /[\uac00-\ud7af]/;
@@ -39,6 +41,44 @@ function detectLanguageFromText(word: string, context: string): string {
   if (cyrillicRegex.test(word)) return 'ru';
   if (latinRegex.test(word)) return 'en';
   return 'unknown';
+}
+
+/**
+ * Corrects mismatched Kindle `WORDS.lang` metadata (e.g., an English sideloaded
+ * book mistakenly tagged as `zh`, or a Chinese/Japanese book defaulted to `en`),
+ * while preserving valid Latin-script languages such as `de`, `fr`, or `es`.
+ */
+function resolveKindleWordLang(
+  rawLang: string,
+  word: string,
+  usage: string,
+  dictLangIn?: string
+): string {
+  const normalized = rawLang.trim().toLowerCase();
+  const baseLang = normalized.split('-')[0];
+
+  const hasKana = /[\u3040-\u30ff]/.test(word);
+  const hasHangul = /[\uac00-\ud7af]/.test(word);
+  const hasCjk = /[\u4e00-\u9fff]/.test(word);
+  const hasCyrillic = /[\u0400-\u04ff]/.test(word);
+  const hasLatin = /[A-Za-z]/.test(word);
+
+  const isPureLatin = hasLatin && !hasKana && !hasHangul && !hasCjk && !hasCyrillic;
+  const hasNonLatin = hasKana || hasHangul || hasCjk || hasCyrillic;
+
+  if (isPureLatin && (!baseLang || baseLang === 'unknown' || NON_LATIN_LANGS.has(baseLang))) {
+    const dictBase = (dictLangIn ?? '').trim().toLowerCase().split('-')[0];
+    if (dictBase && dictBase !== 'unknown' && !NON_LATIN_LANGS.has(dictBase)) {
+      return dictBase;
+    }
+    return 'en';
+  }
+
+  if (hasNonLatin && !hasLatin && (!baseLang || !NON_LATIN_LANGS.has(baseLang))) {
+    return detectLanguageFromText(word, usage);
+  }
+
+  return normalized || detectLanguageFromText(word, usage);
 }
 
 function joinKoreaderContext(prev: string, word: string, next: string): string {
@@ -113,18 +153,51 @@ function parseKindleSchema(
     }
   }
 
+  // 1b. Parse DICT_INFO (optional lookup dictionary input language map)
+  const dictLangMap = new Map<string, string>();
+  if (tableNames.has('DICT_INFO')) {
+    const dictColsRes = db.exec('PRAGMA table_info(DICT_INFO)');
+    const dictCols = new Set(
+      (dictColsRes[0]?.values ?? []).map((row) => asString(row[1]).toLowerCase())
+    );
+    if (dictCols.has('id') && dictCols.has('langin')) {
+      const dictRes = db.exec('SELECT id, langin FROM DICT_INFO');
+      for (const row of dictRes[0]?.values ?? []) {
+        const dictId = asString(row[0]).trim();
+        const langIn = asString(row[1]).trim().toLowerCase();
+        if (dictId && langIn) {
+          dictLangMap.set(dictId, langIn);
+        }
+      }
+    }
+  }
+
   // 2. Parse LOOKUPS grouped by word_key
   const lookupsByWord = new Map<string, LookupEntry[]>();
+  const dictLangByWord = new Map<string, string>();
   if (tableNames.has('LOOKUPS')) {
+    const lookupColsRes = db.exec('PRAGMA table_info(LOOKUPS)');
+    const lookupCols = new Set(
+      (lookupColsRes[0]?.values ?? []).map((row) => asString(row[1]).toLowerCase())
+    );
+    const dictKeyExpr = lookupCols.has('dict_key') ? 'dict_key' : "'' AS dict_key";
     const lookupRes = db.exec(
-      'SELECT id, word_key, book_key, usage, timestamp, pos FROM LOOKUPS ORDER BY timestamp DESC'
+      `SELECT id, word_key, book_key, usage, timestamp, pos, ${dictKeyExpr} FROM LOOKUPS ORDER BY timestamp DESC`
     );
     for (const row of lookupRes[0]?.values ?? []) {
       const id = asString(row[0]);
       const wordKey = asString(row[1]);
       const rawBookKey = asString(row[2]);
       const bookKey = bookIdToCanonical.get(rawBookKey) ?? rawBookKey;
+      const dictKey = asString(row[6]).trim();
       if (!wordKey) continue;
+
+      if (dictKey && !dictLangByWord.has(wordKey)) {
+        const mappedDictLang = dictLangMap.get(dictKey);
+        if (mappedDictLang) {
+          dictLangByWord.set(wordKey, mappedDictLang);
+        }
+      }
 
       if (bookKey && !books[bookKey]) {
         books[bookKey] = {
@@ -163,11 +236,18 @@ function parseKindleSchema(
     if (!id || !word) continue;
 
     const stem = asString(row[2]).trim() || word;
-    const lang = asString(row[3]).trim().toLowerCase() || 'unknown';
+    const rawLang = asString(row[3]).trim().toLowerCase();
     const category = Number(row[4] ?? 0);
     const timestamp = normalizeTimestamp(row[5]);
     const lookups = (lookupsByWord.get(id) ?? []).sort(
       (a, b) => b.timestamp - a.timestamp
+    );
+    const latestUsage = lookups[0]?.usage ?? '';
+    const lang = resolveKindleWordLang(
+      rawLang,
+      word,
+      latestUsage,
+      dictLangByWord.get(id)
     );
 
     words.push({
