@@ -81,12 +81,12 @@ export function Header({
               type="button"
               onClick={onOpenExport}
               disabled={exportCount === 0}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold kv-btn-primary hover:opacity-90 disabled:opacity-45 transition shadow-sm min-h-[36px]"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border kv-border text-xs kv-muted hover:opacity-80 disabled:opacity-45 transition min-h-[36px]"
             >
               <Download className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{t.exportAnki}</span>
               <span className="sm:hidden">{t.ankiShort}</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-black/15 text-xs tabular-nums">
+              <span className="px-1.5 py-0.5 rounded-full kv-surface-2 text-xs tabular-nums">
                 {exportCount}
               </span>
             </button>

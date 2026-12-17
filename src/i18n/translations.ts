@@ -197,9 +197,9 @@ export interface TranslationStrings {
 export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
   en: {
     htmlLang: 'en',
-    pageTitle: 'Kindle Vocab — Local vocab.db Viewer & Anki Exporter',
+    pageTitle: 'Kindle Vocab — Local vocab.db Viewer & Review',
     appName: 'Kindle Vocab',
-    appSubtitle: 'Local vocab.db viewer & Anki exporter',
+    appSubtitle: 'Local vocab.db viewer & flashcard review',
 
     load: 'Load',
     loadOrUpdateTooltip: 'Load or update vocab.db',
@@ -398,9 +398,9 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
 
   'zh-TW': {
     htmlLang: 'zh-Hant',
-    pageTitle: 'Kindle 生字本 — vocab.db 檢視與 Anki 匯出',
+    pageTitle: 'Kindle 生字本 — vocab.db 本機檢視與複習',
     appName: 'Kindle 生字本',
-    appSubtitle: 'vocab.db 本機檢視與 Anki 匯出',
+    appSubtitle: 'vocab.db 本機檢視與複習',
 
     load: '更新',
     loadOrUpdateTooltip: '載入或更新 vocab.db',
@@ -594,9 +594,9 @@ export const TRANSLATIONS: Record<UiLocale, TranslationStrings> = {
 
   ja: {
     htmlLang: 'ja',
-    pageTitle: 'Kindle 単語帳 — vocab.db ビューアー & Anki エクスポート',
+    pageTitle: 'Kindle 単語帳 — vocab.db ローカル閲覧・復習ツール',
     appName: 'Kindle 単語帳',
-    appSubtitle: 'vocab.db ローカル閲覧・Anki 書き出し',
+    appSubtitle: 'vocab.db ローカル閲覧・復習ツール',
 
     load: '読込',
     loadOrUpdateTooltip: 'vocab.db を読み込む／更新',
