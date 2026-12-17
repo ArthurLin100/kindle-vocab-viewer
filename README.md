@@ -1,6 +1,6 @@
-# Kindle Vocab (`vocab.db` Viewer & Anki Exporter)
+# Kindle Vocab (`vocab.db` Viewer)
 
-A pure client-side web app for browsing, reviewing, and exporting your Kindle `vocab.db` (or KOReader `vocabulary_builder.sqlite3`) vocabulary list to Anki. Powered by WebAssembly (`sql.js`), your SQLite database is parsed locally in your browser and cached in `IndexedDB`—nothing is ever uploaded to a server.
+A pure client-side web app for browsing and reviewing your Kindle `vocab.db` (or KOReader `vocabulary_builder.sqlite3`) vocabulary list. Powered by WebAssembly (`sql.js`), your SQLite database is parsed locally in your browser and cached in `IndexedDB`—nothing is ever uploaded to a server.
 
 **Live Demo:** https://arthurlin100.github.io/kindle-vocab-viewer/
 
