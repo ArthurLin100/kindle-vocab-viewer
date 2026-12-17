@@ -18,7 +18,7 @@ export function WordTable({
   onChangeStatus,
   onResetStatus,
 }: WordTableProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
 
   return (
     <div className="kv-surface border rounded-xl overflow-x-auto">
@@ -35,7 +35,7 @@ export function WordTable({
           {words.map((item) => {
             const latest = item.latestLookup;
             const book = latest ? books[latest.bookKey] : undefined;
-            const searchUrl = getGoogleSearchUrl(item.word);
+            const searchUrl = getGoogleSearchUrl(item.word, locale, item.lang);
             return (
               <tr key={item.id} className="hover:opacity-95 transition">
                 <td className="py-3 px-4 align-top">

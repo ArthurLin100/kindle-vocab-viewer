@@ -64,7 +64,7 @@ export function DailyWordsSection({
   onSwapWord,
   onStartBonusRound,
 }: DailyWordsSectionProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [expanded, setExpanded] = useState<boolean>(getInitialDailyOpen);
 
   const toggleExpanded = () => {
@@ -224,7 +224,7 @@ export function DailyWordsSection({
                   const isFlipped = flippedIds.has(item.id);
                   const latest = item.latestLookup;
                   const book = latest ? books[latest.bookKey] : undefined;
-                  const searchUrl = getGoogleSearchUrl(item.word);
+                  const searchUrl = getGoogleSearchUrl(item.word, locale, item.lang);
                   const daysAgo = getDaysAgo(
                     getWordActivityTimestamp(item, flipHistory)
                   );

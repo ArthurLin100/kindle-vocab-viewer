@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 import type { BookInfo, DisplayVocabWord } from '../types/vocab';
-import type { TranslationStrings } from '../i18n/translations';
+import type { TranslationStrings, UiLocale } from '../i18n/translations';
 import { getSqlJs } from './sqlite';
 import { buildHighlightedHtml, getGoogleSearchUrl } from './highlight';
 import {
@@ -263,7 +263,8 @@ export async function generateAnkiApkg(
   words: DisplayVocabWord[],
   books: Record<string, BookInfo>,
   rawDeckName: string,
-  t: TranslationStrings
+  t: TranslationStrings,
+  uiLocale: UiLocale = 'en'
 ): Promise<Blob> {
   const deckName = rawDeckName.trim() || t.defaultDeckName;
   const deckId = deterministicDeckId(deckName);
@@ -308,7 +309,7 @@ export async function generateAnkiApkg(
         ? buildHighlightedHtml(latestUsage, item.word, item.stem, 'mark')
         : '';
       const bookLabel = formatBookSource(item, books);
-      const searchUrl = getGoogleSearchUrl(item.word);
+      const searchUrl = getGoogleSearchUrl(item.word, uiLocale, item.lang);
       const fieldsJoined = [
         item.word,
         usageHtml,

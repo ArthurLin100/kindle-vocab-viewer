@@ -1,5 +1,24 @@
-export function getGoogleSearchUrl(word: string): string {
-  return `https://www.google.com/search?q=${encodeURIComponent(word)}`;
+import type { UiLocale } from '../i18n/translations';
+
+export function getGoogleSearchUrl(
+  word: string,
+  uiLocale: UiLocale = 'en',
+  wordLang?: string
+): string {
+  const cleanWord = word.trim();
+  const baseWordLang = (wordLang ?? '').toLowerCase().split('-')[0];
+
+  let suffix = '';
+  if (uiLocale === 'zh-TW') {
+    suffix = baseWordLang === 'zh' ? '意思' : '中文';
+  } else if (uiLocale === 'ja') {
+    suffix = baseWordLang === 'ja' ? '意味' : '日本語';
+  } else {
+    suffix = baseWordLang === 'en' ? 'meaning' : 'English';
+  }
+
+  const query = suffix ? `${cleanWord} ${suffix}` : cleanWord;
+  return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
 }
 
 export function formatDate(timestamp: number): string {

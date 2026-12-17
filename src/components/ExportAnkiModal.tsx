@@ -22,7 +22,7 @@ export function ExportAnkiModal({
   onClose,
   onExportSuccess,
 }: ExportAnkiModalProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [format, setFormat] = useState<ExportFormat>('apkg');
   const [deckName, setDeckName] = useState(t.defaultDeckName);
   const [hasEditedDeckName, setHasEditedDeckName] = useState(false);
@@ -48,7 +48,9 @@ export function ExportAnkiModal({
 
   const sample = words[0];
   const sampleBook = sample ? formatBookSource(sample, books) : '';
-  const sampleSearchUrl = sample ? getGoogleSearchUrl(sample.word) : '#';
+  const sampleSearchUrl = sample
+    ? getGoogleSearchUrl(sample.word, locale, sample.lang)
+    : '#';
   const cleanFileName = (deckName.trim() || t.defaultDeckName).replace(/[\\/:*?"<>|]/g, '_');
 
   const handleExport = async () => {
@@ -57,12 +59,12 @@ export function ExportAnkiModal({
     setError(null);
     try {
       if (format === 'apkg') {
-        const blob = await generateAnkiApkg(words, books, deckName, t);
+        const blob = await generateAnkiApkg(words, books, deckName, t, locale);
         const file = `${cleanFileName}.apkg`;
         triggerBlobDownload(blob, file);
         onExportSuccess(t.toastExportSuccess(file, words.length));
       } else {
-        const blob = generateAnkiTsv(words, books, t);
+        const blob = generateAnkiTsv(words, books, t, locale);
         const file = `${cleanFileName}.tsv`;
         triggerBlobDownload(blob, file);
         onExportSuccess(t.toastExportSuccess(file, words.length));

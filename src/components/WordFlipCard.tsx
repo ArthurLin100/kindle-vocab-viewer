@@ -23,12 +23,12 @@ export function WordFlipCard({
   onChangeStatus,
   onResetStatus,
 }: WordFlipCardProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const [historyOpen, setHistoryOpen] = useState(false);
 
   const latest = item.latestLookup;
   const book = latest ? books[latest.bookKey] : undefined;
-  const searchUrl = getGoogleSearchUrl(item.word);
+  const searchUrl = getGoogleSearchUrl(item.word, locale, item.lang);
   const olderLookups = item.lookups.slice(1);
 
   return (

@@ -1,5 +1,5 @@
 import type { BookInfo, DisplayVocabWord } from '../types/vocab';
-import type { TranslationStrings } from '../i18n/translations';
+import type { TranslationStrings, UiLocale } from '../i18n/translations';
 import { buildHighlightedHtml, escapeHtml, getGoogleSearchUrl } from './highlight';
 
 function sanitizeTag(raw: string): string {
@@ -49,7 +49,8 @@ function cleanTsvCell(value: string): string {
 export function generateAnkiTsv(
   words: DisplayVocabWord[],
   books: Record<string, BookInfo>,
-  t: TranslationStrings
+  t: TranslationStrings,
+  uiLocale: UiLocale = 'en'
 ): Blob {
   const lines: string[] = [
     '#separator:tab',
@@ -67,7 +68,7 @@ export function generateAnkiTsv(
       : `<div style="font-size:1.35em;font-weight:700;">${escapeHtml(item.word)}</div>`;
 
     const bookLabel = formatBookSource(item, books);
-    const searchUrl = getGoogleSearchUrl(item.word);
+    const searchUrl = getGoogleSearchUrl(item.word, uiLocale, item.lang);
     const backParts: string[] = [];
     if (item.stem && item.stem !== item.word) {
       backParts.push(`<div>${escapeHtml(t.stemPrefix)}${escapeHtml(item.stem)}</div>`);
